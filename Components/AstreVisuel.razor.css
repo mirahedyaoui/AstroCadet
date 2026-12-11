@@ -1,0 +1,521 @@
+.astre-host {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.astre-host.is-grand-format {
+    width: 220px;
+    height: 220px;
+    cursor: pointer;
+    border-radius: 50%;
+}
+
+.astre-host.is-grand-format .astre-wrapper {
+    transform: scale(1.65);
+    animation: holoFloat 4.2s ease-in-out infinite;
+    transition: transform 200ms ease;
+}
+
+.astre-host.is-grand-format:hover .astre-wrapper {
+    transform: scale(1.72);
+}
+
+.astre-host.is-grand-format .saturn-ring {
+    animation: ringShimmer 3.6s ease-in-out infinite;
+}
+
+.astre-host.is-grand-format .uranus-ring {
+    animation: ringShimmer 3.6s ease-in-out infinite;
+}
+
+.astre-aura {
+    position: absolute;
+    inset: -16px;
+    border-radius: 50%;
+    pointer-events: none;
+    animation: auraPulse 3.8s ease-in-out infinite;
+}
+
+/* Onde lumineuse au clic sur la planète */
+.holo-ripple {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 148px;
+    height: 148px;
+    border-radius: 50%;
+    border: 3px solid #00E5FF;
+    box-shadow: 0 0 22px rgba(0, 229, 255, 0.75);
+    transform: translate(-50%, -50%) scale(0.75);
+    pointer-events: none;
+    z-index: 8;
+    animation: holoWaveExpand 780ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes holoWaveExpand {
+    0% {
+        opacity: 0.95;
+        transform: translate(-50%, -50%) scale(0.72);
+    }
+    100% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(1.75);
+    }
+}
+
+@keyframes holoFloat {
+    0%, 100% {
+        transform: scale(1.65) translateY(0px) rotate(-1.5deg);
+    }
+    50% {
+        transform: scale(1.65) translateY(-6px) rotate(1.5deg);
+    }
+}
+
+@keyframes auraPulse {
+    0%, 100% {
+        opacity: 0.75;
+        transform: scale(0.96);
+    }
+    50% {
+        opacity: 1;
+        transform: scale(1.06);
+    }
+}
+
+@keyframes ringShimmer {
+    0%, 100% {
+        filter: brightness(1);
+    }
+    50% {
+        filter: brightness(1.22) drop-shadow(0 0 12px rgba(255, 255, 255, 0.45));
+    }
+}
+
+/* Conteneur du visuel astre */
+.astre-wrapper {
+    position: relative;
+    width: 114px;
+    height: 114px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.wrapper-jupiter {
+    width: 122px;
+    height: 122px;
+}
+
+.wrapper-saturne {
+    width: 148px;
+    height: 116px;
+}
+
+.astre-sphere {
+    position: relative;
+    width: 98px;
+    height: 98px;
+    border-radius: 50%;
+    overflow: hidden;
+    background:
+        radial-gradient(circle at 28% 26%, rgba(255, 255, 255, 0.6) 0%, rgba(255, 255, 255, 0.12) 18%, transparent 42%),
+        radial-gradient(circle at 74% 76%, rgba(12, 8, 28, 0.72) 0%, transparent 56%),
+        radial-gradient(circle at 38% 36%, var(--c1) 0%, var(--c2) 100%);
+    box-shadow:
+        inset -16px -16px 26px rgba(10, 6, 26, 0.72),
+        inset 8px 8px 16px rgba(255, 255, 255, 0.34),
+        0 10px 26px rgba(0, 0, 0, 0.45);
+    z-index: 2;
+}
+
+/* 1. Mercure : petite planète grise/dorée avec cratères */
+.astre-planete-1 {
+    width: 82px;
+    height: 82px;
+    background:
+        radial-gradient(circle at 30% 25%, rgba(255, 251, 235, 0.72) 0%, transparent 32%),
+        radial-gradient(circle at 64% 38%, rgba(75, 85, 99, 0.6) 0%, rgba(75, 85, 99, 0.55) 9%, rgba(253, 224, 71, 0.25) 11%, transparent 13%),
+        radial-gradient(circle at 34% 62%, rgba(55, 65, 81, 0.58) 0%, rgba(55, 65, 81, 0.5) 12%, rgba(253, 224, 71, 0.22) 14%, transparent 16%),
+        radial-gradient(circle at 58% 72%, rgba(75, 85, 99, 0.55) 0%, rgba(75, 85, 99, 0.45) 7%, transparent 10%),
+        radial-gradient(circle at 46% 32%, rgba(55, 65, 81, 0.45) 0%, rgba(55, 65, 81, 0.4) 5%, transparent 7%),
+        linear-gradient(135deg, #E5E7EB 0%, #D4AF37 48%, #4B5563 100%);
+}
+
+/* 2. Vénus : planète jaune-orangée lumineuse */
+.astre-planete-2 {
+    width: 94px;
+    height: 94px;
+    background:
+        radial-gradient(circle at 28% 24%, rgba(255, 251, 235, 0.85) 0%, transparent 36%),
+        repeating-linear-gradient(
+            -12deg,
+            rgba(254, 240, 138, 0.35) 0px,
+            rgba(254, 240, 138, 0.35) 9px,
+            rgba(234, 88, 12, 0.25) 9px,
+            rgba(234, 88, 12, 0.25) 18px
+        ),
+        radial-gradient(circle at 38% 36%, #FEF08A 0%, #F59E0B 50%, #C2410C 100%);
+}
+
+/* 3. La Terre : planète bleue avec continents verts */
+.astre-planete-3 {
+    width: 96px;
+    height: 96px;
+    background:
+        radial-gradient(circle at 28% 25%, rgba(255, 255, 255, 0.62) 0%, transparent 34%),
+        radial-gradient(ellipse at 42% 38%, rgba(34, 197, 94, 0.92) 0%, rgba(16, 185, 129, 0.85) 18%, transparent 22%),
+        radial-gradient(ellipse at 68% 60%, rgba(74, 222, 128, 0.9) 0%, rgba(5, 150, 105, 0.8) 14%, transparent 18%),
+        radial-gradient(ellipse at 28% 72%, rgba(22, 163, 74, 0.85) 0%, transparent 14%),
+        radial-gradient(ellipse at 54% 20%, rgba(255, 255, 255, 0.5) 0%, transparent 22%),
+        radial-gradient(circle at 35% 35%, #38BDF8 0%, #2563EB 58%, #1E1B4B 100%);
+}
+
+/* 4. Mars : planète rouge/ocre */
+.astre-planete-4 {
+    width: 88px;
+    height: 88px;
+    background:
+        radial-gradient(ellipse at 48% 8%, rgba(255, 255, 255, 0.82) 0%, transparent 16%),
+        radial-gradient(circle at 64% 48%, rgba(127, 29, 29, 0.45) 0%, rgba(127, 29, 29, 0.42) 12%, transparent 15%),
+        radial-gradient(circle at 32% 58%, rgba(154, 52, 18, 0.4) 0%, rgba(154, 52, 18, 0.35) 16%, transparent 19%),
+        radial-gradient(circle at 32% 30%, #FB923C 0%, #EF4444 48%, #7F1D1D 100%);
+}
+
+/* 5. Jupiter : géante avec bandes horizontales et Grande Tache Rouge */
+.astre-planete-5 {
+    width: 114px;
+    height: 114px;
+    background:
+        radial-gradient(circle at 28% 26%, rgba(255, 255, 255, 0.5) 0%, transparent 34%),
+        linear-gradient(
+            180deg,
+            rgba(180, 83, 9, 0.55) 0%,
+            rgba(254, 243, 199, 0.65) 14%,
+            rgba(194, 65, 12, 0.55) 26%,
+            rgba(253, 230, 138, 0.65) 40%,
+            rgba(154, 52, 18, 0.55) 54%,
+            rgba(254, 243, 199, 0.62) 68%,
+            rgba(180, 83, 9, 0.58) 82%,
+            rgba(120, 53, 15, 0.72) 100%
+        ),
+        radial-gradient(circle at 36% 36%, #FDE68A 0%, #D97706 60%, #78350F 100%);
+}
+
+.jupiter-red-spot {
+    position: absolute;
+    right: 22px;
+    bottom: 30px;
+    width: 26px;
+    height: 15px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 40% 40%, #F97316 0%, #DC2626 55%, #7F1D1D 100%);
+    box-shadow: 0 0 0 2px rgba(254, 243, 199, 0.55);
+    transform: rotate(-8deg);
+}
+
+/* 6. Saturne : planète dorée avec ses grands anneaux inclinés en 3D */
+.astre-planete-6 {
+    width: 94px;
+    height: 94px;
+    background:
+        radial-gradient(circle at 28% 26%, rgba(255, 255, 255, 0.55) 0%, transparent 34%),
+        repeating-linear-gradient(
+            -12deg,
+            rgba(254, 249, 195, 0.45) 0px,
+            rgba(254, 249, 195, 0.45) 7px,
+            rgba(202, 138, 4, 0.35) 7px,
+            rgba(202, 138, 4, 0.35) 14px
+        ),
+        radial-gradient(circle at 36% 36%, #FEF08A 0%, #EAB308 55%, #854D0E 100%);
+}
+
+.saturn-ring {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 162px;
+    height: 162px;
+    border-radius: 50%;
+    border: 14px solid rgba(253, 230, 138, 0.78);
+    box-shadow:
+        inset 0 0 0 3px rgba(202, 138, 4, 0.5),
+        0 0 14px rgba(253, 230, 138, 0.32);
+    transform: translate(-50%, -50%) rotateX(72deg) rotateZ(-18deg);
+    pointer-events: none;
+}
+
+.saturn-ring-back {
+    z-index: 1;
+    clip-path: inset(0 0 50% 0);
+}
+
+.saturn-ring-front {
+    z-index: 3;
+    clip-path: inset(50% 0 0 0);
+}
+
+/* 7. Uranus : planète bleu-cyan pâle avec fin anneau vertical */
+.astre-planete-7 {
+    width: 92px;
+    height: 92px;
+    background:
+        radial-gradient(circle at 28% 25%, rgba(255, 255, 255, 0.72) 0%, transparent 36%),
+        linear-gradient(90deg, rgba(207, 250, 254, 0.25) 0%, transparent 45%, rgba(14, 116, 144, 0.35) 100%),
+        radial-gradient(circle at 38% 36%, #A5F3FC 0%, #22D3EE 52%, #0E7490 100%);
+}
+
+.uranus-ring {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 130px;
+    height: 130px;
+    border-radius: 50%;
+    border: 3.5px solid rgba(207, 250, 254, 0.68);
+    box-shadow: 0 0 8px rgba(103, 232, 249, 0.3);
+    transform: translate(-50%, -50%) rotateY(72deg) rotateZ(8deg);
+    pointer-events: none;
+}
+
+.uranus-ring-back {
+    z-index: 1;
+    clip-path: inset(0 50% 0 0);
+}
+
+.uranus-ring-front {
+    z-index: 3;
+    clip-path: inset(0 0 0 50%);
+}
+
+/* 8. Neptune : planète bleu profond */
+.astre-planete-8 {
+    width: 92px;
+    height: 92px;
+    background:
+        radial-gradient(circle at 28% 25%, rgba(255, 255, 255, 0.6) 0%, transparent 34%),
+        radial-gradient(ellipse at 58% 54%, rgba(15, 23, 42, 0.55) 0%, transparent 22%),
+        linear-gradient(165deg, rgba(96, 165, 250, 0.32) 0%, transparent 45%, rgba(30, 27, 75, 0.65) 100%),
+        radial-gradient(circle at 38% 36%, #3B82F6 0%, #1D4ED8 54%, #0F172A 100%);
+}
+
+/* Chapitre 2 : Étoiles & Lumière (9, 10, 11) */
+.astre-etoile {
+    width: 98px;
+    height: 98px;
+}
+
+/* 9. Le Soleil & les Étoiles : étoile brillante dorée */
+.astre-etoile-9 {
+    background:
+        radial-gradient(circle at 32% 30%, #FFFFFF 0%, #FEF08A 26%, #FACC15 58%, #EA580C 100%);
+    box-shadow:
+        inset -10px -10px 20px rgba(154, 52, 18, 0.5),
+        inset 6px 6px 14px rgba(255, 255, 255, 0.8),
+        0 0 28px rgba(250, 204, 21, 0.58);
+}
+
+.astre-etoile-9::before,
+.astre-etoile-9::after {
+    content: "";
+    position: absolute;
+    inset: -12px;
+    border-radius: 50%;
+    border: 2px dashed rgba(254, 240, 138, 0.48);
+    pointer-events: none;
+}
+
+/* 10. Les Constellations : amas d'étoiles reliées */
+.astre-etoile-10 {
+    background:
+        radial-gradient(circle at 30% 25%, rgba(196, 181, 253, 0.35) 0%, transparent 45%),
+        radial-gradient(circle at 50% 50%, #312E81 0%, #1E1B4B 68%, #0F172A 100%);
+    border: 2px solid rgba(167, 139, 250, 0.6);
+    box-shadow:
+        inset 0 0 20px rgba(139, 92, 246, 0.55),
+        0 0 22px rgba(168, 85, 247, 0.42);
+}
+
+.constellation-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+/* 11. La Vitesse de la Lumière : rayon lumineux stellaire */
+.astre-etoile-11 {
+    background:
+        radial-gradient(circle at 50% 50%, #FFFFFF 0%, #67E8F9 26%, #312E81 68%, #1E1B4B 100%);
+    border: 2px solid rgba(103, 232, 249, 0.55);
+    box-shadow:
+        inset 0 0 18px rgba(0, 229, 255, 0.55),
+        0 0 26px rgba(236, 72, 153, 0.45);
+}
+
+.light-beam {
+    position: absolute;
+    left: -16px;
+    right: -16px;
+    top: 50%;
+    height: 8px;
+    border-radius: 999px;
+    transform: translateY(-50%) rotate(-24deg);
+    pointer-events: none;
+}
+
+.beam-main {
+    background: linear-gradient(90deg, transparent 0%, #00E5FF 28%, #FFFFFF 50%, #EC4899 74%, transparent 100%);
+    box-shadow: 0 0 14px rgba(0, 229, 255, 0.85);
+}
+
+.beam-accent {
+    height: 3px;
+    transform: translateY(-50%) rotate(22deg);
+    background: linear-gradient(90deg, transparent 0%, #FDE047 35%, #FFFFFF 50%, #67E8F9 72%, transparent 100%);
+    opacity: 0.85;
+}
+
+.light-core {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    background: #FFFFFF;
+    box-shadow: 0 0 18px #FFFFFF, 0 0 28px #00E5FF;
+}
+
+/* --- 3 états visuels distincts (CarteParcours) --- */
+.etape-verrouillee .astre-wrapper {
+    filter: grayscale(100%) brightness(0.45);
+}
+
+.etape-active .astre-sphere {
+    box-shadow:
+        inset -16px -16px 26px rgba(10, 6, 26, 0.7),
+        inset 8px 8px 16px rgba(255, 255, 255, 0.35),
+        0 0 25px #00E5FF;
+    animation: pulseNeon 2.4s ease-in-out infinite;
+}
+
+.etape-active .astre-wrapper {
+    animation: floatPlanet 3.6s ease-in-out infinite;
+}
+
+.etape-terminee .astre-sphere {
+    box-shadow:
+        inset -16px -16px 26px rgba(10, 6, 26, 0.68),
+        inset 8px 8px 16px rgba(255, 255, 255, 0.36),
+        0 0 20px rgba(250, 204, 21, 0.38);
+}
+
+@keyframes pulseNeon {
+    0%, 100% {
+        box-shadow:
+            inset -16px -16px 26px rgba(10, 6, 26, 0.7),
+            inset 8px 8px 16px rgba(255, 255, 255, 0.35),
+            0 0 25px #00E5FF;
+    }
+    50% {
+        box-shadow:
+            inset -16px -16px 26px rgba(10, 6, 26, 0.7),
+            inset 8px 8px 16px rgba(255, 255, 255, 0.35),
+            0 0 36px #00E5FF, 0 0 56px rgba(0, 229, 255, 0.45);
+    }
+}
+
+@keyframes floatPlanet {
+    0%, 100% {
+        transform: translateY(0px);
+    }
+    50% {
+        transform: translateY(-7px);
+    }
+}
+
+/* Badges d'état */
+.badge-etat {
+    position: absolute;
+    top: -2px;
+    right: -2px;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 5;
+}
+
+.badge-lock {
+    background: rgba(15, 23, 42, 0.88);
+    border: 1.5px solid rgba(255, 255, 255, 0.3);
+    color: #E2E8F0;
+}
+
+.badge-star {
+    background: linear-gradient(135deg, #FDE047 0%, #F59E0B 100%);
+    color: #1E1B4B;
+    border: 2px solid #FFFFFF;
+    box-shadow: 0 0 14px rgba(250, 204, 21, 0.7);
+}
+
+@media (max-width: 720px) {
+    .astre-host.is-grand-format {
+        width: 175px;
+        height: 175px;
+    }
+
+    .astre-host.is-grand-format .astre-wrapper {
+        transform: scale(1.35);
+    }
+
+    .astre-host.is-grand-format:hover .astre-wrapper {
+        transform: scale(1.4);
+    }
+
+    .astre-wrapper {
+        width: 96px;
+        height: 96px;
+    }
+
+    .wrapper-jupiter {
+        width: 108px;
+        height: 108px;
+    }
+
+    .wrapper-saturne {
+        width: 130px;
+        height: 102px;
+    }
+
+    .astre-sphere {
+        width: 84px;
+        height: 84px;
+    }
+
+    .astre-planete-1 {
+        width: 72px;
+        height: 72px;
+    }
+
+    .astre-planete-5 {
+        width: 100px;
+        height: 100px;
+    }
+
+    .saturn-ring {
+        width: 138px;
+        height: 138px;
+        border-width: 11px;
+    }
+
+    .uranus-ring {
+        width: 112px;
+        height: 112px;
+    }
+}

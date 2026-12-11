@@ -1,0 +1,552 @@
+@implements IDisposable
+@inject GameStateService GameState
+@inject StorageService Storage
+@inject SoundEffectsService Sound
+
+<div class="cosmos-backdrop @(EstAmbianceStellaire ? "ambiance-stellaire" : "")">
+    <div class="nebula-stellaire" aria-hidden="true"></div>
+    <div class="starfield" aria-hidden="true"></div>
+
+    @* En-tête épuré sans onglets *@
+    <header class="cosmos-header">
+        <div class="cosmos-header-inner">
+            <div class="brand-logo" aria-label="AstroCadet">
+                <svg class="brand-emblem" viewBox="0 0 48 48" width="42" height="42" aria-hidden="true">
+                    <defs>
+                        <radialGradient id="logoPlanetGrad" cx="35%" cy="30%" r="70%">
+                            <stop offset="0%" stop-color="#67E8F9" />
+                            <stop offset="55%" stop-color="#8B5CF6" />
+                            <stop offset="100%" stop-color="#312E81" />
+                        </radialGradient>
+                        <linearGradient id="logoRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#00E5FF" />
+                            <stop offset="100%" stop-color="#A78BFA" />
+                        </linearGradient>
+                    </defs>
+                    <ellipse cx="24" cy="24" rx="21" ry="8" transform="rotate(-22 24 24)"
+                             fill="none" stroke="url(#logoRingGrad)" stroke-width="2.8" opacity="0.9" />
+                    <circle cx="24" cy="24" r="12" fill="url(#logoPlanetGrad)" />
+                    <path d="M 6 31 Q 24 38 42 17" fill="none" stroke="#00E5FF" stroke-width="2.4"
+                          stroke-linecap="round" opacity="0.85" />
+                </svg>
+                <div class="brand-text">
+                    <span class="brand-title">AstroCadet</span>
+                    <span class="brand-subtitle">@GameState.Joueur.Pseudo</span>
+                </div>
+            </div>
+
+            <div class="header-actions">
+                <button type="button"
+                        class="orbit-btn"
+                        @onclick="HandleOuvrirIntro"
+                        aria-label="Revoir le Système Solaire en orbite">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="3.2" fill="currentColor" />
+                        <ellipse cx="12" cy="12" rx="10" ry="4.5" transform="rotate(-24 12 12)" />
+                        <circle cx="19" cy="8.5" r="1.4" fill="currentColor" />
+                    </svg>
+                    <span>Système Solaire</span>
+                </button>
+
+                <button type="button"
+                        class="profil-btn"
+                        @onclick="OuvrirModaleAstronauteAsync"
+                        aria-label="Personnaliser mon astronaute (@GameState.Joueur.Pseudo)">
+                    <span class="profil-suit-dot" style="background-color: @GameState.Joueur.CouleurCombinaison;" aria-hidden="true"></span>
+                    <span>Mon Astronaute</span>
+                    <span class="profil-pseudo">@GameState.Joueur.Pseudo</span>
+                </button>
+
+                <button type="button"
+                        class="sound-toggle-btn @(Sound.IsMuted ? "is-muted" : "")"
+                        @onclick="ToggleSonAsync"
+                        aria-pressed="@Sound.IsMuted.ToString().ToLowerInvariant()"
+                        aria-label="@(Sound.IsMuted ? "Activer les effets sonores" : "Couper les effets sonores")"
+                        title="@(Sound.IsMuted ? "Activer les sons" : "Couper les sons")">
+                    @if (Sound.IsMuted)
+                    {
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                             stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M11 5 6 9H2v6h4l5 4V5z" />
+                            <line x1="22" y1="9" x2="16" y2="15" />
+                            <line x1="16" y1="9" x2="22" y2="15" />
+                        </svg>
+                    }
+                    else
+                    {
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                             stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M11 5 6 9H2v6h4l5 4V5z" />
+                            <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                            <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+                        </svg>
+                    }
+                </button>
+
+                <button type="button"
+                        class="album-btn"
+                        @onclick="HandleAlbumClick"
+                        aria-label="Ouvrir l'Album Spatial (@GameState.Joueur.CartesDebloqueesIds.Count sur @TotalEtapes cartes débloquées)">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="3" y="4" width="18" height="16" rx="3" />
+                        <path d="M7 8h10" />
+                        <path d="M12 11l1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.3-2.4 1.3.5-2.6-1.9-1.8 2.6-.4z" />
+                    </svg>
+                    <span>Album Spatial</span>
+                    <span class="album-count">@GameState.Joueur.CartesDebloqueesIds.Count/@TotalEtapes</span>
+                </button>
+
+                @if (GameState.Joueur.EnergieJetpack >= 100)
+                {
+                    <button type="button"
+                            class="certificat-btn"
+                            @onclick="HandleCertificatClick"
+                            aria-label="Afficher mon Certificat d'Explorateur Galactique">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                             stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="12" cy="9" r="6" />
+                            <path d="M8.5 14.5 7 22l5-3 5 3-1.5-7.5" />
+                        </svg>
+                        <span>Certificat</span>
+                    </button>
+                }
+            </div>
+        </div>
+    </header>
+
+    @* Grand parcours continu des 11 étapes *@
+    <main class="parcours-main" aria-label="Carte du parcours spatial continu">
+        @{
+            var etapes = ToutesEtapes;
+            var stageHeight = CalculerHauteurStage(etapes.Count);
+        }
+
+        <div class="chapter-banner">
+            <span class="chapter-badge">VOYAGE DANS L'ESPACE</span>
+            <h1 class="chapter-heading">Mon Odyssée Spatiale</h1>
+        </div>
+
+        <div class="parcours-stage" style="height: @(stageHeight)px;">
+            @* Chemin sinueux SVG en pointillés *@
+            <svg class="parcours-svg"
+                 viewBox="0 0 800 @stageHeight"
+                 preserveAspectRatio="none"
+                 aria-hidden="true">
+                <path d="@ConstruireCheminSvg(etapes)"
+                      fill="none"
+                      stroke="rgba(255, 255, 255, 0.34)"
+                      stroke-width="3"
+                      stroke-dasharray="6,8"
+                      stroke-linecap="round" />
+
+                @* Petites étoiles / poussières cosmiques décoratives *@
+                <circle cx="145" cy="215" r="3" fill="rgba(0, 229, 255, 0.55)" />
+                <circle cx="675" cy="390" r="2.5" fill="rgba(250, 204, 21, 0.55)" />
+                <circle cx="160" cy="760" r="3.5" fill="rgba(167, 139, 250, 0.55)" />
+                <circle cx="655" cy="1160" r="3" fill="rgba(56, 189, 248, 0.55)" />
+                <circle cx="190" cy="1540" r="3" fill="rgba(236, 72, 153, 0.55)" />
+            </svg>
+
+            @* Marqueur Départ *@
+            <div class="depart-marker" style="left: 18%; top: 18px;" aria-hidden="true">
+                <span class="depart-label">Départ</span>
+                <span class="depart-dot"></span>
+            </div>
+
+            @* 11 étapes individuelles sur un seul chemin continu *@
+            @for (int i = 0; i < etapes.Count; i++)
+            {
+                var etape = etapes[i];
+                var pos = GetPositionEtape(i);
+                var estActive = etape.EstDebloquee && !etape.EstTerminee;
+                var etatClasse = !etape.EstDebloquee
+                    ? "etape-verrouillee"
+                    : etape.EstTerminee
+                        ? "etape-terminee"
+                        : "etape-active";
+
+                <div class="etape-node @etatClasse"
+                     style="left: @(pos.XPercent)%; top: @(pos.YPx)px;">
+                    <div class="etape-marker" aria-hidden="true">
+                        <span class="marker-ring"></span>
+                        <span class="marker-num">@etape.Numero.</span>
+                    </div>
+
+                    <button type="button"
+                            class="etape-btn"
+                            disabled="@(!etape.EstDebloquee)"
+                            aria-disabled="@((!etape.EstDebloquee).ToString().ToLowerInvariant())"
+                            aria-label="Étape @etape.Numero : @etape.Nom — @GetLibelleEtat(etape)"
+                            @onclick="() => HandleEtapeClick(etape)">
+                        <AstreVisuel Etape="etape"
+                                     AfficherBadgesEtat="true"
+                                     AppliquerEtatParcours="true" />
+
+                        <span class="etape-nom">@etape.Nom</span>
+                        @if (estActive)
+                        {
+                            <span class="etape-pill">En cours</span>
+                        }
+                    </button>
+                </div>
+            }
+
+            @* Petit astronaute positionné à côté de l'étape active en cours *@
+            @{
+                var astroPos = GetPositionAstronaute(etapes);
+            }
+            @if (astroPos is not null)
+            {
+                <div class="astronaute-map-anchor"
+                     style="left: @(astroPos.Value.XPercent)%; top: @(astroPos.Value.YPx)px;"
+                     aria-hidden="true">
+                    <div class="astro-trail">
+                        <span class="trail-puff trail-puff-1"></span>
+                        <span class="trail-puff trail-puff-2"></span>
+                        <span class="trail-puff trail-puff-3"></span>
+                    </div>
+                    <AstronauteAvatar Size="86" />
+                </div>
+            }
+        </div>
+    </main>
+
+    @* Modale vitrée de personnalisation "Mon Astronaute" *@
+    @if (_modaleAstronauteOuverte)
+    {
+        <div class="cosmos-modal-backdrop"
+             @onclick="FermerModaleAstronaute"
+             @onkeydown="HandleModalKeyDown">
+            <div class="cosmos-modal"
+                 role="dialog"
+                 aria-modal="true"
+                 aria-labelledby="modal-astro-title"
+                 @onclick:stopPropagation="true">
+                <div class="cosmos-modal-header">
+                    <h2 id="modal-astro-title" class="cosmos-modal-title">Mon Astronaute</h2>
+                    <button type="button"
+                            class="modal-close-btn"
+                            @onclick="FermerModaleAstronaute"
+                            aria-label="Fermer la fenêtre de personnalisation">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                             stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                            <path d="M18 6L6 18M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
+
+                <div class="modal-preview-stage">
+                    <div class="modal-preview-glow" style="background: radial-gradient(circle, @(_couleurEdition)33 0%, transparent 70%);" aria-hidden="true"></div>
+                    <AstronauteAvatar Size="126" CouleurOverride="@_couleurEdition" />
+                    @if (GameState.Joueur.HasVisiereDoree)
+                    {
+                        <span class="visiere-badge">Visière Dorée débloquée</span>
+                    }
+                </div>
+
+                <div class="modal-field">
+                    <label for="astro-pseudo-input" class="modal-label">Pseudo d'explorateur</label>
+                    <input id="astro-pseudo-input"
+                           type="text"
+                           class="modal-input"
+                           maxlength="20"
+                           placeholder="Ex : Cadet Nova"
+                           @bind="_pseudoEdition"
+                           @bind:event="oninput" />
+                </div>
+
+                <div class="modal-field">
+                    <span class="modal-label">Couleur de la combinaison</span>
+                    <div class="swatch-grid" role="group" aria-label="Couleurs de combinaison">
+                        @foreach (var pastille in _couleursDisponibles)
+                        {
+                            var estChoisie = string.Equals(_couleurEdition, pastille.Hex, StringComparison.OrdinalIgnoreCase);
+                            <button type="button"
+                                    class="swatch-btn @(estChoisie ? "is-selected" : "")"
+                                    aria-label="@pastille.Nom"
+                                    aria-pressed="@estChoisie.ToString().ToLowerInvariant()"
+                                    @onclick="() => _couleurEdition = pastille.Hex">
+                                <span class="swatch-color" style="background-color: @pastille.Hex;"></span>
+                                <span class="swatch-name">@pastille.Nom</span>
+                            </button>
+                        }
+                    </div>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" class="modal-btn-secondary" @onclick="FermerModaleAstronaute">
+                        Annuler
+                    </button>
+                    <button type="button" class="modal-btn-primary" @onclick="EnregistrerProfil">
+                        Enregistrer
+                    </button>
+                </div>
+
+                <div class="modal-reset-zone">
+                    @if (_confirmerReset)
+                    {
+                        <button type="button" class="modal-reset-btn is-confirm" @onclick="ReinitialiserProgressionAsync">
+                            Confirmer la réinitialisation ?
+                        </button>
+                    }
+                    else
+                    {
+                        <button type="button" class="modal-reset-btn" @onclick="() => _confirmerReset = true">
+                            Réinitialiser la progression
+                        </button>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+
+    @* Barre de progression vitrée fixe en bas d'écran *@
+    <footer class="jetpack-bar" aria-label="Énergie du Jetpack">
+        <div class="jetpack-bar-inner">
+            <div class="jetpack-label-group">
+                <svg class="jetpack-icon" width="22" height="22" viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z" />
+                </svg>
+                <span class="jetpack-title">Énergie du Jetpack</span>
+            </div>
+
+            <div class="jetpack-track"
+                 role="progressbar"
+                 aria-label="Niveau d'énergie du jetpack"
+                 aria-valuemin="0"
+                 aria-valuemax="100"
+                 aria-valuenow="@GameState.Joueur.EnergieJetpack">
+                <div class="jetpack-fill" style="width: @(GameState.Joueur.EnergieJetpack)%;"></div>
+            </div>
+
+            <span class="jetpack-percent">@GameState.Joueur.EnergieJetpack%</span>
+        </div>
+    </footer>
+</div>
+
+@code {
+    [Parameter]
+    public EventCallback<EtapeSpatiale> OnEtapeSelectionnee { get; set; }
+
+    [Parameter]
+    public EventCallback OnAlbumOuvert { get; set; }
+
+    [Parameter]
+    public EventCallback OnOuvrirIntro { get; set; }
+
+    [Parameter]
+    public EventCallback OnCertificatOuvert { get; set; }
+
+    private List<EtapeSpatiale> ToutesEtapes =>
+        GameState.Chapitres
+            .SelectMany(c => c.Etapes)
+            .OrderBy(e => e.Numero)
+            .ToList();
+
+    private int TotalEtapes => ToutesEtapes.Count;
+
+    private bool EstAmbianceStellaire =>
+        GameState.Joueur.HasVisiereDoree
+        || GameState.Joueur.EtapeActuelleId >= 9
+        || ToutesEtapes.Any(e => e.Numero >= 9 && e.EstDebloquee);
+
+    private bool _modaleAstronauteOuverte;
+    private bool _confirmerReset;
+    private string _pseudoEdition = string.Empty;
+    private string _couleurEdition = "#00E5FF";
+
+    private static readonly (string Nom, string Hex)[] _couleursDisponibles =
+    {
+        ("Cyan Néon", "#00E5FF"),
+        ("Or Solaire", "#FACC15"),
+        ("Corail", "#FB7185"),
+        ("Émeraude", "#34D399")
+    };
+
+    protected override void OnInitialized()
+    {
+        GameState.OnChange += HandleStateChanged;
+        Sound.OnChange += HandleStateChanged;
+    }
+
+    private async Task ToggleSonAsync()
+    {
+        await Sound.ToggleMuteAsync();
+        if (!Sound.IsMuted)
+        {
+            await Sound.StartMusicAsync(0.18);
+            await Sound.PlayClickAsync();
+        }
+    }
+
+    private async Task OuvrirModaleAstronauteAsync()
+    {
+        await Sound.PlayClickAsync();
+        _pseudoEdition = GameState.Joueur.Pseudo;
+        _couleurEdition = GameState.Joueur.CouleurCombinaison;
+        _confirmerReset = false;
+        _modaleAstronauteOuverte = true;
+    }
+
+    private void FermerModaleAstronaute()
+    {
+        _confirmerReset = false;
+        _modaleAstronauteOuverte = false;
+    }
+
+    private void EnregistrerProfil()
+    {
+        GameState.MettreAJourProfil(_pseudoEdition, _couleurEdition);
+        _confirmerReset = false;
+        _modaleAstronauteOuverte = false;
+    }
+
+    private async Task ReinitialiserProgressionAsync()
+    {
+        GameState.ReinitialiserPartie();
+        await Storage.EffacerAsync();
+        _confirmerReset = false;
+        _modaleAstronauteOuverte = false;
+    }
+
+    private async Task HandleCertificatClick()
+    {
+        await Sound.PlayClickAsync();
+        await OnCertificatOuvert.InvokeAsync();
+    }
+
+    private void HandleModalKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Escape")
+        {
+            FermerModaleAstronaute();
+        }
+    }
+
+    private (int XPercent, int YPx)? GetPositionAstronaute(List<EtapeSpatiale> etapes)
+    {
+        if (etapes.Count == 0)
+        {
+            return null;
+        }
+
+        var activeIndex = etapes.FindIndex(e => e.Id == GameState.Joueur.EtapeActuelleId && e.EstDebloquee);
+        if (activeIndex < 0)
+        {
+            activeIndex = etapes.FindIndex(e => e.EstDebloquee && !e.EstTerminee);
+        }
+        if (activeIndex < 0)
+        {
+            activeIndex = 0;
+        }
+
+        var pos = GetPositionEtape(activeIndex);
+        int xAstro = pos.XPercent > 50 ? pos.XPercent - 20 : pos.XPercent + 20;
+        int yAstro = pos.YPx + 14;
+        return (xAstro, yAstro);
+    }
+
+    private async Task HandleEtapeClick(EtapeSpatiale etape)
+    {
+        if (!etape.EstDebloquee)
+        {
+            return;
+        }
+
+        await Sound.PlayClickAsync();
+        GameState.SelectionnerEtape(etape.Id);
+        await OnEtapeSelectionnee.InvokeAsync(etape);
+    }
+
+    private async Task HandleAlbumClick()
+    {
+        await Sound.PlayClickAsync();
+        await OnAlbumOuvert.InvokeAsync();
+    }
+
+    private async Task HandleOuvrirIntro()
+    {
+        await Sound.PlayClickAsync();
+        await OnOuvrirIntro.InvokeAsync();
+    }
+
+    private void HandleStateChanged()
+    {
+        InvokeAsync(StateHasChanged);
+    }
+
+    private static int CalculerHauteurStage(int nombreEtapes)
+    {
+        return Math.Max(480, 120 + (nombreEtapes - 1) * 175 + 170);
+    }
+
+    private static (int XPercent, int YPx) GetPositionEtape(int index)
+    {
+        int[] xPattern = { 70, 28, 68, 30, 66, 28, 70, 30, 68, 28, 64 };
+        int xPercent = index < xPattern.Length
+            ? xPattern[index]
+            : (index % 2 == 0 ? 68 : 30);
+
+        int yPx = 115 + index * 175;
+        return (xPercent, yPx);
+    }
+
+    private static string ConstruireCheminSvg(List<EtapeSpatiale> etapes)
+    {
+        if (etapes.Count == 0)
+        {
+            return string.Empty;
+        }
+
+        var points = new List<(double X, double Y)>
+        {
+            // Point de départ en haut à gauche
+            (18.0 / 100.0 * 800.0, 44.0)
+        };
+
+        for (int i = 0; i < etapes.Count; i++)
+        {
+            var pos = GetPositionEtape(i);
+            points.Add((pos.XPercent / 100.0 * 800.0, pos.YPx + 58.0));
+        }
+
+        var sb = new System.Text.StringBuilder();
+        sb.Append(System.FormattableString.Invariant($"M {points[0].X:F0} {points[0].Y:F0}"));
+
+        // Courbe élégante entre le Départ et l'étape 1 (Mercure)
+        var p0 = points[0];
+        var p1 = points[1];
+        sb.Append(System.FormattableString.Invariant(
+            $" C {p0.X + 210:F0} {p0.Y - 22:F0}, {p1.X - 30:F0} {p1.Y - 95:F0}, {p1.X:F0} {p1.Y:F0}"));
+
+        // Courbes sinueuses continues entre les étapes 1 à 11
+        for (int i = 1; i < points.Count - 1; i++)
+        {
+            var curr = points[i];
+            var next = points[i + 1];
+            double dy = next.Y - curr.Y;
+            double c1x = curr.X + (curr.X > 400 ? 75 : -75);
+            double c2x = next.X + (next.X > 400 ? 75 : -75);
+            sb.Append(System.FormattableString.Invariant(
+                $" C {c1x:F0} {curr.Y + dy * 0.55:F0}, {c2x:F0} {next.Y - dy * 0.55:F0}, {next.X:F0} {next.Y:F0}"));
+        }
+
+        return sb.ToString();
+    }
+
+    private static string GetLibelleEtat(EtapeSpatiale etape)
+    {
+        if (!etape.EstDebloquee) return "Verrouillée";
+        if (etape.EstTerminee) return "Terminée";
+        return "Étape active";
+    }
+
+    public void Dispose()
+    {
+        GameState.OnChange -= HandleStateChanged;
+        Sound.OnChange -= HandleStateChanged;
+    }
+}

@@ -1,0 +1,43 @@
+.cosmos-shell {
+    position: relative;
+    min-height: 100vh;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.cosmos-main {
+    flex: 1;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+#blazor-error-ui {
+    color-scheme: dark;
+    background: rgba(34, 24, 58, 0.96);
+    color: #F8FAFC;
+    border-top: 1px solid rgba(255, 255, 255, 0.18);
+    bottom: 0;
+    box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.45);
+    box-sizing: border-box;
+    display: none;
+    left: 0;
+    padding: 0.75rem 1.25rem;
+    position: fixed;
+    width: 100%;
+    z-index: 2000;
+}
+
+#blazor-error-ui .reload {
+    color: #00E5FF;
+    margin-left: 0.75rem;
+    font-weight: 700;
+}
+
+#blazor-error-ui .dismiss {
+    cursor: pointer;
+    position: absolute;
+    right: 0.9rem;
+    top: 0.65rem;
+}

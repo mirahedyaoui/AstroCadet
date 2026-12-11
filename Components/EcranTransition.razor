@@ -1,0 +1,81 @@
+@implements IDisposable
+@inject SoundEffectsService Sound
+
+<div class="transition-overlay"
+     role="status"
+     aria-live="polite"
+     aria-label="C'est parti ! En route vers @NomEtape">
+    <div class="starfield" aria-hidden="true"></div>
+
+    @* Grand panache de nuages ronds blancs et lavande en bas à gauche *@
+    <div class="plume-container" aria-hidden="true">
+        <span class="plume-puff puff-shadow-1"></span>
+        <span class="plume-puff puff-shadow-2"></span>
+        <span class="plume-puff puff-lav-1"></span>
+        <span class="plume-puff puff-lav-2"></span>
+        <span class="plume-puff puff-lav-3"></span>
+        <span class="plume-puff puff-lav-4"></span>
+        <span class="plume-puff puff-lav-5"></span>
+        <span class="plume-puff puff-white-1"></span>
+        <span class="plume-puff puff-white-2"></span>
+        <span class="plume-puff puff-white-3"></span>
+        <span class="plume-puff puff-white-4"></span>
+        <span class="plume-puff puff-white-5"></span>
+        <span class="plume-puff puff-spark-1"></span>
+        <span class="plume-puff puff-spark-2"></span>
+        <span class="plume-puff puff-spark-3"></span>
+    </div>
+
+    @* Texte centré en Quicksand *@
+    <div class="transition-message">
+        <p class="transition-title">C'est parti ! En route vers @NomEtape...</p>
+    </div>
+
+    @* Astronaute qui traverse l'écran en diagonale vers le haut droit *@
+    <div class="transition-astronaute-track" aria-hidden="true">
+        <AstronauteAvatar Size="136" IsLaunching="true" />
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public string NomEtape { get; set; } = string.Empty;
+
+    [Parameter]
+    public EventCallback OnTermine { get; set; }
+
+    private CancellationTokenSource? _cts;
+
+    protected override void OnInitialized()
+    {
+        _cts = new CancellationTokenSource();
+        _ = LancerMinuterieAsync(_cts.Token);
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await Sound.PlayJetpackAsync();
+        }
+    }
+
+    private async Task LancerMinuterieAsync(CancellationToken token)
+    {
+        try
+        {
+            await Task.Delay(1800, token);
+            await InvokeAsync(async () => await OnTermine.InvokeAsync());
+        }
+        catch (TaskCanceledException)
+        {
+            // Composant fermé avant la fin de la transition
+        }
+    }
+
+    public void Dispose()
+    {
+        _cts?.Cancel();
+        _cts?.Dispose();
+    }
+}

@@ -1,0 +1,380 @@
+.holo-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 120;
+    overflow-y: auto;
+    padding: 1.5rem 1rem;
+    background-color: rgba(25, 20, 42, 0.9);
+    background-image:
+        radial-gradient(circle at 20% 25%, rgba(0, 229, 255, 0.14) 0%, transparent 45%),
+        radial-gradient(circle at 80% 78%, rgba(139, 92, 246, 0.2) 0%, transparent 48%),
+        linear-gradient(180deg, rgba(25, 20, 42, 0.94) 0%, rgba(44, 34, 72, 0.94) 100%);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: holoBackdropIn 240ms ease-out;
+}
+
+.holo-card {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 920px;
+    padding: 2rem;
+    border-radius: 28px;
+    background: rgba(28, 22, 52, 0.78);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    overflow: hidden;
+    animation: holoCardIn 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.holo-card.is-cyan {
+    border: 1.5px solid rgba(0, 229, 255, 0.7);
+    box-shadow:
+        0 26px 64px rgba(0, 0, 0, 0.58),
+        0 0 38px rgba(0, 229, 255, 0.24),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.holo-card.is-gold {
+    border: 1.5px solid rgba(250, 204, 21, 0.78);
+    box-shadow:
+        0 26px 64px rgba(0, 0, 0, 0.58),
+        0 0 40px rgba(250, 204, 21, 0.28),
+        inset 0 1px 0 rgba(254, 240, 138, 0.28);
+}
+
+.holo-scanline {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        180deg,
+        transparent 0%,
+        rgba(0, 229, 255, 0.04) 50%,
+        transparent 100%
+    );
+    background-size: 100% 180px;
+    pointer-events: none;
+    opacity: 0.75;
+}
+
+.holo-layout {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: 270px 1fr;
+    gap: 2rem;
+    align-items: center;
+}
+
+/* Visuel interactif à gauche */
+.holo-visual-pane {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.9rem;
+    padding: 1rem 0.5rem;
+}
+
+.holo-visual-hint {
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: #CBD5E1;
+    text-align: center;
+    opacity: 0.85;
+}
+
+/* Contenu pédagogique à droite */
+.holo-content-pane {
+    display: flex;
+    flex-direction: column;
+}
+
+.holo-eyebrow {
+    display: inline-block;
+    align-self: flex-start;
+    padding: 0.22rem 0.85rem;
+    border-radius: 999px;
+    background: rgba(0, 229, 255, 0.14);
+    border: 1px solid rgba(0, 229, 255, 0.36);
+    color: #67E8F9;
+    font-size: 0.76rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    margin-bottom: 0.65rem;
+}
+
+.is-gold .holo-eyebrow {
+    background: rgba(250, 204, 21, 0.16);
+    border-color: rgba(250, 204, 21, 0.48);
+    color: #FEF08A;
+}
+
+.holo-title {
+    margin: 0 0 0.3rem;
+    font-family: var(--font-display);
+    font-size: clamp(1.75rem, 3vw, 2.3rem);
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    color: #FFFFFF;
+}
+
+.holo-subtitle {
+    margin: 0 0 1.2rem;
+    font-size: 1rem;
+    font-weight: 500;
+    color: #CBD5E1;
+}
+
+/* 3 Badges scientifiques */
+.science-badges {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.65rem;
+    margin-bottom: 1.2rem;
+}
+
+.science-badge {
+    padding: 0.68rem 0.95rem;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+}
+
+.science-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: rgba(0, 229, 255, 0.14);
+    color: #67E8F9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.is-gold .science-icon {
+    background: rgba(250, 204, 21, 0.16);
+    color: #FDE047;
+}
+
+.science-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.3;
+}
+
+.science-label {
+    font-size: 0.76rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #94A3B8;
+}
+
+.science-value {
+    font-size: 0.94rem;
+    font-weight: 600;
+    color: #F8FAFC;
+}
+
+/* Anecdote scientifique */
+.anecdote-box {
+    padding: 1rem 1.15rem;
+    border-radius: 16px;
+    background: rgba(15, 11, 32, 0.56);
+    border: 1px solid rgba(167, 139, 250, 0.34);
+}
+
+.anecdote-header {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-family: var(--font-display);
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: #FDE047;
+    margin-bottom: 0.35rem;
+}
+
+.anecdote-text {
+    margin: 0;
+    font-size: 0.96rem;
+    font-weight: 400;
+    line-height: 1.58;
+    color: #F1F5F9;
+}
+
+/* Boutons d'action en bas */
+.holo-actions {
+    position: relative;
+    z-index: 1;
+    margin-top: 1.65rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.85rem;
+    flex-wrap: wrap;
+}
+
+.holo-nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+}
+
+.holo-btn-audio,
+.holo-btn-secondary,
+.holo-btn-primary {
+    min-height: 46px;
+    padding: 0.62rem 1.2rem;
+    border-radius: 999px;
+    font-family: var(--font-display);
+    font-size: 0.96rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    cursor: pointer;
+    transition: background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease, transform 150ms ease;
+}
+
+.holo-btn-audio {
+    border: 1px solid rgba(103, 232, 249, 0.48);
+    background: rgba(0, 229, 255, 0.14);
+    color: #E0F2FE;
+}
+
+.holo-btn-audio:hover {
+    background: rgba(0, 229, 255, 0.24);
+    box-shadow: 0 0 18px rgba(0, 229, 255, 0.28);
+}
+
+.holo-btn-audio.is-playing {
+    border-color: #00E5FF;
+    background: rgba(0, 229, 255, 0.28);
+    color: #FFFFFF;
+    box-shadow: 0 0 22px rgba(0, 229, 255, 0.42);
+}
+
+/* Animation onde sonore SVG pendant la lecture */
+.sound-wave.is-playing .wave-bar {
+    transform-origin: center;
+    animation: soundBarPulse 0.7s ease-in-out infinite alternate;
+}
+
+.sound-wave.is-playing .bar-2 {
+    animation-delay: 0.15s;
+}
+
+.sound-wave.is-playing .bar-3 {
+    animation-delay: 0.3s;
+}
+
+.sound-wave.is-playing .bar-4 {
+    animation-delay: 0.45s;
+}
+
+@keyframes soundBarPulse {
+    0% {
+        transform: scaleY(0.45);
+    }
+    100% {
+        transform: scaleY(1.15);
+    }
+}
+
+.holo-btn-secondary {
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    background: rgba(255, 255, 255, 0.08);
+    color: #E2E8F0;
+}
+
+.holo-btn-secondary:hover {
+    background: rgba(255, 255, 255, 0.16);
+    color: #FFFFFF;
+}
+
+.holo-btn-primary {
+    border: none;
+    background: linear-gradient(135deg, #00E5FF 0%, #6366F1 55%, #A855F7 100%);
+    color: #FFFFFF;
+    box-shadow: 0 0 22px rgba(0, 229, 255, 0.42);
+}
+
+.holo-btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0 30px rgba(0, 229, 255, 0.65);
+}
+
+.is-gold .holo-btn-primary {
+    background: linear-gradient(135deg, #FACC15 0%, #F97316 100%);
+    color: #1E1B4B;
+    box-shadow: 0 0 24px rgba(250, 204, 21, 0.45);
+}
+
+.is-gold .holo-btn-primary:hover {
+    box-shadow: 0 0 32px rgba(250, 204, 21, 0.7);
+}
+
+@keyframes holoBackdropIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes holoCardIn {
+    from {
+        opacity: 0;
+        transform: translateY(16px) scale(0.97);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@media (max-width: 780px) {
+    .holo-backdrop {
+        align-items: flex-start;
+        padding: 1rem 0.75rem;
+    }
+
+    .holo-card {
+        padding: 1.35rem;
+        border-radius: 22px;
+    }
+
+    .holo-layout {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+    }
+
+    .holo-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .holo-nav-actions {
+        justify-content: space-between;
+    }
+
+    .holo-btn-secondary,
+    .holo-btn-primary {
+        flex: 1;
+    }
+}

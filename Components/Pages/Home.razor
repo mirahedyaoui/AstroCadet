@@ -1,0 +1,292 @@
+@page "/"
+@implements IDisposable
+@inject GameStateService GameState
+@inject StorageService Storage
+@inject SoundEffectsService Sound
+
+<PageTitle>AstroCadet — Mon Odyssée Spatiale</PageTitle>
+
+<CarteParcours OnEtapeSelectionnee="LancerTransitionEtape"
+               OnAlbumOuvert="OuvrirAlbum"
+               OnOuvrirIntro="ReouvrirIntroAsync"
+               OnCertificatOuvert="OuvrirCertificat" />
+
+@if (_afficherIntro)
+{
+    <IntroSystemeSolaire OnExplorationDemarree="FermerIntroAsync" />
+}
+
+@if (_etapeEnTransition is not null)
+{
+    <EcranTransition NomEtape="@_etapeEnTransition.Nom"
+                     OnTermine="TerminerTransitionEtape" />
+}
+
+@if (_etapeCarteHolographique is not null)
+{
+    <CarteHolographique Etape="_etapeCarteHolographique"
+                        OnRetour="FermerCarteHolographique"
+                        OnLancerMission="OuvrirMiniJeu" />
+}
+
+@if (_etapeMiniJeu is not null)
+{
+    @switch (_etapeMiniJeu.TypeMiniJeu)
+    {
+        case "Fleches":
+            <JeuFleches Etape="_etapeMiniJeu"
+                        OnRevoirFiche="RevoirFicheDepuisMission"
+                        OnMissionReussie="ValiderMissionAsync" />
+            break;
+        case "VraiFaux":
+            <JeuVraiFaux Etape="_etapeMiniJeu"
+                         OnRevoirFiche="RevoirFicheDepuisMission"
+                         OnMissionReussie="ValiderMissionAsync" />
+            break;
+        default:
+            <JeuQuiz Etape="_etapeMiniJeu"
+                     OnRevoirFiche="RevoirFicheDepuisMission"
+                     OnMissionReussie="ValiderMissionAsync" />
+            break;
+    }
+}
+
+@* Célébration vitrée après réussite du mini-jeu *@
+@if (_etapeCelebration is not null)
+{
+    <div class="celebration-backdrop" role="dialog" aria-modal="true" aria-labelledby="celebration-title">
+        <div class="starfield" aria-hidden="true"></div>
+
+        <article class="celebration-card @(_etapeCelebration.Numero >= 9 ? "is-gold" : "")">
+            <div class="celebration-pill">CARTE HOLOGRAPHIQUE AJOUTÉE À L'ALBUM</div>
+            <h2 id="celebration-title" class="celebration-title">
+                Mission accomplie ! +@(_dernierGainJetpack > 0 ? _dernierGainJetpack : 9)% d'énergie Jetpack
+            </h2>
+
+            <div class="celebration-stage">
+                <div class="celebration-astro">
+                    <AstronauteAvatar Size="98" />
+                </div>
+                <div class="celebration-planet">
+                    <AstreVisuel Etape="_etapeCelebration" />
+                </div>
+            </div>
+
+            <p class="celebration-text">
+                Tu as maîtrisé l'étape <strong>@_etapeCelebration.Nom</strong> !
+                @if (_deblocageVisiere)
+                {
+                    <span class="celebration-gold-note">
+                        Récompense spéciale : tu as débloqué la <strong>Visière Dorée</strong> pour explorer les étoiles !
+                    </span>
+                }
+                else if (_etapeSuivanteNom is not null)
+                {
+                    <span> Cap désormais débloqué vers <strong>@_etapeSuivanteNom</strong> !</span>
+                }
+            </p>
+
+            <button type="button" class="mission-next-btn celebration-btn" @onclick="FermerCelebration">
+                <span>Continuer sur la carte</span>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M5 12h14" />
+                    <path d="m13 6 6 6-6 6" />
+                </svg>
+            </button>
+        </article>
+    </div>
+}
+
+@if (_albumOuvert)
+{
+    <AlbumSpatial OnFermer="FermerAlbum"
+                  OnOuvrirCarte="OuvrirFicheDepuisAlbum" />
+}
+
+@if (_certificatOuvert)
+{
+    <CertificatFinal OnFermer="FermerCertificat"
+                     OnOuvrirAlbum="OuvrirAlbumDepuisCertificat" />
+}
+
+@code {
+    private bool _afficherIntro = true;
+    private bool _estHydrate;
+    private EtapeSpatiale? _etapeEnTransition;
+    private EtapeSpatiale? _etapeCarteHolographique;
+    private EtapeSpatiale? _etapeMiniJeu;
+    private EtapeSpatiale? _etapeCelebration;
+    private string? _etapeSuivanteNom;
+    private int _dernierGainJetpack;
+    private bool _deblocageVisiere;
+    private bool _albumOuvert;
+    private bool _certificatOuvert;
+
+    protected override void OnInitialized()
+    {
+        GameState.OnChange += HandleStateChanged;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+        {
+            return;
+        }
+
+        var sauvegarde = await Storage.ChargerAsync();
+        if (sauvegarde is not null)
+        {
+            GameState.RestaurerEtat(sauvegarde);
+        }
+
+        _estHydrate = true;
+        StateHasChanged();
+    }
+
+    private async Task FermerIntroAsync()
+    {
+        _afficherIntro = false;
+        await Sound.SetMusicVolumeAsync(0.18, 900);
+    }
+
+    private async Task ReouvrirIntroAsync()
+    {
+        _afficherIntro = true;
+        await Sound.SetMusicVolumeAsync(0.45, 700);
+    }
+
+    private void LancerTransitionEtape(EtapeSpatiale etape)
+    {
+        _etapeCarteHolographique = null;
+        _etapeMiniJeu = null;
+        _etapeCelebration = null;
+        _certificatOuvert = false;
+        _etapeEnTransition = etape;
+    }
+
+    private void TerminerTransitionEtape()
+    {
+        var etape = _etapeEnTransition;
+        _etapeEnTransition = null;
+        _etapeCarteHolographique = etape;
+    }
+
+    private void FermerCarteHolographique()
+    {
+        _etapeCarteHolographique = null;
+    }
+
+    private void OuvrirMiniJeu(EtapeSpatiale etape)
+    {
+        _etapeCarteHolographique = null;
+        _etapeMiniJeu = etape;
+    }
+
+    private void RevoirFicheDepuisMission()
+    {
+        var etape = _etapeMiniJeu;
+        _etapeMiniJeu = null;
+        _etapeCarteHolographique = etape;
+    }
+
+    private async Task ValiderMissionAsync()
+    {
+        if (_etapeMiniJeu is null)
+        {
+            return;
+        }
+
+        var etapeTerminee = _etapeMiniJeu;
+        var avaitVisiereAvant = GameState.Joueur.HasVisiereDoree;
+        _dernierGainJetpack = GameState.TerminerEtape(etapeTerminee.Id);
+        _deblocageVisiere = !avaitVisiereAvant && GameState.Joueur.HasVisiereDoree;
+
+        var suivante = GameState.Chapitres
+            .SelectMany(c => c.Etapes)
+            .FirstOrDefault(e => e.Numero == etapeTerminee.Numero + 1);
+        _etapeSuivanteNom = suivante?.Nom;
+
+        _etapeMiniJeu = null;
+        await Sound.PlayVictoryAsync();
+
+        if (GameState.Joueur.EnergieJetpack >= 100 && etapeTerminee.Numero == 11)
+        {
+            _certificatOuvert = true;
+            return;
+        }
+
+        _etapeCelebration = etapeTerminee;
+    }
+
+    private void FermerCelebration()
+    {
+        _etapeCelebration = null;
+    }
+
+    private void OuvrirAlbum()
+    {
+        _albumOuvert = true;
+    }
+
+    private void FermerAlbum()
+    {
+        _albumOuvert = false;
+    }
+
+    private void OuvrirFicheDepuisAlbum(EtapeSpatiale etape)
+    {
+        _albumOuvert = false;
+        _etapeCarteHolographique = etape;
+    }
+
+    private void OuvrirCertificat()
+    {
+        _certificatOuvert = true;
+    }
+
+    private void FermerCertificat()
+    {
+        _certificatOuvert = false;
+    }
+
+    private void OuvrirAlbumDepuisCertificat()
+    {
+        _certificatOuvert = false;
+        _albumOuvert = true;
+    }
+
+    private void HandleStateChanged()
+    {
+        _ = InvokeAsync(async () =>
+        {
+            if (_estHydrate)
+            {
+                var j = GameState.Joueur;
+                var estInitial = j.EnergieJetpack == 0
+                    && j.CartesDebloqueesIds.Count == 0
+                    && j.EtapeActuelleId == 1
+                    && !j.HasVisiereDoree
+                    && j.Pseudo == "Cadet Nova"
+                    && j.CouleurCombinaison == "#00E5FF";
+
+                if (estInitial)
+                {
+                    await Storage.EffacerAsync();
+                }
+                else
+                {
+                    await Storage.SauvegarderAsync(j);
+                }
+            }
+
+            StateHasChanged();
+        });
+    }
+
+    public void Dispose()
+    {
+        GameState.OnChange -= HandleStateChanged;
+    }
+}

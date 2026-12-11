@@ -1,0 +1,502 @@
+.intro-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 180;
+    overflow: hidden;
+    background-color: #19142A;
+    background-image:
+        radial-gradient(circle at 50% 54%, rgba(250, 204, 21, 0.14) 0%, rgba(139, 92, 246, 0.16) 28%, transparent 62%),
+        linear-gradient(180deg, #19142A 0%, #221B3D 52%, #2C2248 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.intro-overlay.is-zooming {
+    pointer-events: none;
+    animation: overlayDiveOut 1.6s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.dive-flash {
+    position: fixed;
+    inset: 0;
+    z-index: 9;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(circle at 50% 54%, rgba(255, 255, 255, 0.85) 0%, rgba(0, 229, 255, 0.45) 32%, rgba(139, 92, 246, 0.22) 60%, transparent 80%);
+}
+
+.intro-overlay.is-zooming .dive-flash {
+    animation: diveLightBloom 1.6s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+/* Scène orbitale décalée vers le bas pour ne jamais chevaucher le sous-titre */
+.solar-stage {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    margin-top: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+}
+
+.solar-system {
+    position: relative;
+    width: 660px;
+    height: 660px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transform: scale(1);
+    opacity: 1;
+    transition: transform 1.6s cubic-bezier(0.4, 0, 0.2, 1), opacity 1.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.intro-overlay.is-zooming .solar-system {
+    transform: scale(3);
+    opacity: 0;
+}
+
+/* Soleil central rayonnant */
+.sun-halo {
+    position: absolute;
+    width: 146px;
+    height: 146px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(253, 224, 71, 0.45) 0%, rgba(249, 115, 22, 0.18) 50%, transparent 74%);
+    animation: sunHaloPulse 3.4s ease-in-out infinite;
+}
+
+.sun-core {
+    position: relative;
+    z-index: 5;
+    width: 82px;
+    height: 82px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 32% 30%, #FFFFFF 0%, #FEF08A 24%, #FACC15 56%, #EA580C 100%);
+    box-shadow:
+        inset -10px -10px 18px rgba(154, 52, 18, 0.45),
+        0 0 34px rgba(250, 204, 21, 0.85),
+        0 0 72px rgba(249, 115, 22, 0.45);
+}
+
+@keyframes sunHaloPulse {
+    0%, 100% {
+        transform: scale(0.95);
+        opacity: 0.8;
+    }
+    50% {
+        transform: scale(1.12);
+        opacity: 1;
+    }
+}
+
+/* Anneaux d'orbites fins et translucides */
+.orbit-ring {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    box-shadow: inset 0 0 12px rgba(0, 229, 255, 0.03);
+}
+
+.orbit-arm {
+    position: absolute;
+    inset: 0;
+    animation: orbit var(--dur) linear var(--delay) infinite;
+}
+
+.planet-anchor {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.planet-counter {
+    animation: counterOrbit var(--dur) linear var(--delay) infinite;
+}
+
+@keyframes orbit {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes counterOrbit {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(-360deg);
+    }
+}
+
+/* Planètes en CSS 3D sur les orbites */
+.orbit-planet {
+    position: relative;
+    border-radius: 50%;
+    box-shadow:
+        inset -4px -4px 8px rgba(10, 6, 26, 0.65),
+        inset 3px 3px 6px rgba(255, 255, 255, 0.38),
+        0 0 12px rgba(255, 255, 255, 0.22);
+}
+
+.orb-mercure {
+    background: radial-gradient(circle at 32% 30%, #E5E7EB 0%, #D4AF37 52%, #4B5563 100%);
+}
+
+.orb-venus {
+    background: radial-gradient(circle at 32% 30%, #FEF08A 0%, #F59E0B 55%, #C2410C 100%);
+}
+
+.orb-terre {
+    background:
+        radial-gradient(ellipse at 44% 40%, rgba(34, 197, 94, 0.9) 0%, transparent 32%),
+        radial-gradient(circle at 32% 30%, #38BDF8 0%, #2563EB 60%, #1E1B4B 100%);
+    box-shadow:
+        inset -4px -4px 8px rgba(10, 6, 26, 0.65),
+        0 0 14px rgba(56, 189, 248, 0.45);
+}
+
+.orb-mars {
+    background: radial-gradient(circle at 32% 30%, #FB923C 0%, #EF4444 52%, #7F1D1D 100%);
+}
+
+.orb-jupiter {
+    background:
+        repeating-linear-gradient(
+            180deg,
+            rgba(254, 243, 199, 0.52) 0px,
+            rgba(254, 243, 199, 0.52) 4px,
+            rgba(180, 83, 9, 0.5) 4px,
+            rgba(180, 83, 9, 0.5) 8px
+        ),
+        radial-gradient(circle at 34% 34%, #FDE68A 0%, #D97706 60%, #78350F 100%);
+}
+
+.orb-saturne {
+    background: radial-gradient(circle at 34% 34%, #FEF08A 0%, #EAB308 58%, #854D0E 100%);
+}
+
+.orb-saturn-ring {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 5px solid rgba(253, 230, 138, 0.8);
+    transform: translate(-50%, -50%) rotateX(72deg) rotateZ(-18deg);
+    pointer-events: none;
+}
+
+.orb-uranus {
+    background: radial-gradient(circle at 34% 34%, #A5F3FC 0%, #22D3EE 55%, #0E7490 100%);
+}
+
+.orb-uranus-ring {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 1.8px solid rgba(207, 250, 254, 0.72);
+    transform: translate(-50%, -50%) rotateY(72deg) rotateZ(8deg);
+    pointer-events: none;
+}
+
+.orb-neptune {
+    background: radial-gradient(circle at 34% 34%, #60A5FA 0%, #1D4ED8 58%, #0F172A 100%);
+}
+
+/* Astronaute en apesanteur sur le côté droit/bas */
+.intro-astro-anchor {
+    position: absolute;
+    left: min(78vw, calc(50% + 265px));
+    top: min(74vh, calc(50% + 145px));
+    transform: translate(-50%, -50%) scale(1);
+    z-index: 8;
+    transition: left 1.35s cubic-bezier(0.22, 1, 0.36, 1),
+                top 1.35s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 1.55s cubic-bezier(0.22, 1, 0.36, 1),
+                opacity 0.55s ease-out 1.05s;
+}
+
+.intro-astro-drift {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: apesanteur-derive 8s ease-in-out infinite;
+    transition: transform 0.38s ease-out;
+}
+
+/* Sillage lumineux cyan/lavande au démarrage du jetpack */
+.intro-astro-wake {
+    position: absolute;
+    right: 26px;
+    bottom: -14px;
+    width: 140px;
+    height: 70px;
+    pointer-events: none;
+    opacity: 0;
+    transform: rotate(-34deg) scaleX(0.4);
+    transform-origin: right center;
+    transition: opacity 0.25s ease-out, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.wake-stream {
+    position: absolute;
+    inset: 18px 0;
+    border-radius: 999px;
+    background: linear-gradient(90deg, transparent 0%, rgba(167, 139, 250, 0.65) 45%, rgba(0, 229, 255, 0.92) 82%, #FFFFFF 100%);
+    filter: blur(2px);
+}
+
+.wake-glow {
+    position: absolute;
+    inset: 6px 12px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, transparent 0%, rgba(0, 229, 255, 0.32) 60%, rgba(255, 255, 255, 0.55) 100%);
+    filter: blur(10px);
+}
+
+/* Séquence "Plongeon vers la Carte" de 1,6 s */
+.intro-overlay.is-zooming .intro-astro-anchor {
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%) scale(1.6);
+    opacity: 0;
+}
+
+.intro-overlay.is-zooming .intro-astro-drift {
+    animation: none;
+    transform: translate(0, 0) rotate(0deg);
+}
+
+.intro-overlay.is-zooming .intro-astro-wake {
+    opacity: 1;
+    transform: rotate(-34deg) scaleX(1.25);
+}
+
+@keyframes apesanteur-derive {
+    0%, 100% {
+        transform: translate(0px, 0px) rotate(-12deg);
+    }
+    25% {
+        transform: translate(16px, -18px) rotate(4deg);
+    }
+    50% {
+        transform: translate(-10px, -28px) rotate(18deg);
+    }
+    75% {
+        transform: translate(-20px, -10px) rotate(-2deg);
+    }
+}
+
+@keyframes diveLightBloom {
+    0% {
+        opacity: 0;
+        transform: scale(0.75);
+    }
+    55% {
+        opacity: 0.45;
+        transform: scale(1.15);
+    }
+    82% {
+        opacity: 0.85;
+        transform: scale(1.35);
+    }
+    100% {
+        opacity: 0;
+        transform: scale(1.55);
+    }
+}
+
+@keyframes overlayDiveOut {
+    0% {
+        opacity: 1;
+    }
+    68% {
+        opacity: 1;
+    }
+    100% {
+        opacity: 0;
+    }
+}
+
+/* Superposition élégante : Titre et CTA */
+.intro-hud {
+    position: fixed;
+    inset: 0;
+    z-index: 12;
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.8rem 1.25rem 2.3rem;
+    text-align: center;
+    transition: opacity 0.55s ease-out, transform 0.65s ease-out;
+}
+
+.intro-overlay.is-zooming .intro-hud {
+    opacity: 0;
+    transform: scale(1.06);
+}
+
+.intro-hud-top {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.intro-sound-btn {
+    position: fixed;
+    top: 1.25rem;
+    right: 1.25rem;
+    pointer-events: auto;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1px solid rgba(0, 229, 255, 0.48);
+    background: rgba(25, 20, 42, 0.7);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    color: #67E8F9;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.36);
+    transition: background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease, color 180ms ease;
+}
+
+.intro-sound-btn:hover {
+    background: rgba(0, 229, 255, 0.22);
+    box-shadow: 0 0 18px rgba(0, 229, 255, 0.4);
+    color: #FFFFFF;
+}
+
+.intro-sound-btn.is-muted {
+    border-color: rgba(255, 255, 255, 0.22);
+    background: rgba(25, 20, 42, 0.65);
+    color: #94A3B8;
+}
+
+.intro-badge {
+    display: inline-block;
+    padding: 0.25rem 0.95rem;
+    border-radius: 999px;
+    background: rgba(0, 229, 255, 0.14);
+    border: 1px solid rgba(0, 229, 255, 0.4);
+    color: #67E8F9;
+    font-family: var(--font-body);
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+}
+
+.intro-title {
+    margin: 0.5rem 0 0.25rem;
+    font-family: var(--font-display);
+    font-size: clamp(1.5rem, 3.1vw, 2.35rem);
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    color: #FFFFFF;
+    text-shadow: 0 4px 20px rgba(0, 0, 0, 0.65), 0 0 28px rgba(0, 229, 255, 0.28);
+}
+
+.intro-subtitle {
+    margin: 0 auto;
+    max-width: 480px;
+    font-size: 0.96rem;
+    font-weight: 500;
+    color: #CBD5E1;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.75);
+}
+
+.intro-start-btn {
+    pointer-events: auto;
+    min-height: 52px;
+    padding: 0.78rem 1.75rem;
+    border-radius: 999px;
+    border: 1px solid rgba(0, 229, 255, 0.72);
+    background: rgba(25, 20, 42, 0.68);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    color: #FFFFFF;
+    font-family: var(--font-display);
+    font-size: 1.08rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    cursor: pointer;
+    box-shadow: 0 12px 34px rgba(0, 0, 0, 0.48), 0 0 26px rgba(0, 229, 255, 0.35);
+    transition: transform 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
+}
+
+.intro-start-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    background: linear-gradient(135deg, rgba(0, 229, 255, 0.28) 0%, rgba(124, 58, 237, 0.42) 100%);
+    box-shadow: 0 14px 38px rgba(0, 0, 0, 0.55), 0 0 36px rgba(0, 229, 255, 0.6);
+}
+
+.intro-start-btn:disabled {
+    cursor: default;
+}
+
+@media (max-width: 720px) {
+    .solar-stage {
+        margin-top: 28px;
+    }
+
+    .solar-system {
+        transform: scale(0.54);
+    }
+
+    .intro-overlay.is-zooming .solar-system {
+        transform: scale(1.8);
+    }
+
+    .intro-astro-anchor {
+        left: 78vw;
+        top: 68vh;
+    }
+
+    .intro-hud {
+        padding: 1.35rem 1rem 1.9rem;
+    }
+}
+
+@media (max-height: 820px) and (min-width: 721px) {
+    .solar-system {
+        transform: scale(0.82);
+    }
+
+    .intro-overlay.is-zooming .solar-system {
+        transform: scale(2.6);
+    }
+}
+
+@media (max-height: 680px) and (min-width: 721px) {
+    .solar-system {
+        transform: scale(0.68);
+    }
+
+    .intro-overlay.is-zooming .solar-system {
+        transform: scale(2.2);
+    }
+}

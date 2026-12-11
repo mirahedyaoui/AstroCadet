@@ -1,0 +1,769 @@
+/* Ambiance stellaire pourpre et dorée à partir de l'étape 9 */
+.nebula-stellaire {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0;
+    background-image:
+        radial-gradient(ellipse at 22% 18%, rgba(168, 85, 247, 0.34) 0%, transparent 52%),
+        radial-gradient(ellipse at 78% 35%, rgba(250, 204, 21, 0.24) 0%, transparent 48%),
+        radial-gradient(ellipse at 48% 82%, rgba(217, 70, 239, 0.22) 0%, transparent 55%),
+        linear-gradient(180deg, rgba(45, 20, 72, 0.55) 0%, rgba(62, 32, 78, 0.45) 100%);
+    transition: opacity 1.4s ease;
+}
+
+.cosmos-backdrop.ambiance-stellaire .nebula-stellaire {
+    opacity: 1;
+}
+
+.cosmos-backdrop.ambiance-stellaire .chapter-badge {
+    background: rgba(250, 204, 21, 0.16);
+    border-color: rgba(250, 204, 21, 0.52);
+    color: #FEF08A;
+}
+
+.certificat-btn {
+    min-height: 44px;
+    padding: 0.48rem 0.95rem;
+    border-radius: 999px;
+    border: 1px solid rgba(250, 204, 21, 0.65);
+    background: rgba(250, 204, 21, 0.16);
+    color: #FEF08A;
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    cursor: pointer;
+    box-shadow: 0 0 16px rgba(250, 204, 21, 0.25);
+    transition: background-color 180ms ease, box-shadow 180ms ease;
+}
+
+.certificat-btn:hover {
+    background: rgba(250, 204, 21, 0.28);
+    box-shadow: 0 0 22px rgba(250, 204, 21, 0.48);
+    color: #FFFFFF;
+}
+
+.sound-toggle-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1px solid rgba(0, 229, 255, 0.42);
+    background: rgba(0, 229, 255, 0.14);
+    color: #67E8F9;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease, color 180ms ease;
+}
+
+.sound-toggle-btn:hover {
+    background: rgba(0, 229, 255, 0.24);
+    box-shadow: 0 0 16px rgba(0, 229, 255, 0.34);
+    color: #FFFFFF;
+}
+
+.sound-toggle-btn.is-muted {
+    border-color: rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.08);
+    color: #94A3B8;
+}
+
+.sound-toggle-btn.is-muted:hover {
+    background: rgba(255, 255, 255, 0.16);
+    color: #E2E8F0;
+}
+
+.modal-reset-zone {
+    margin-top: 1rem;
+    padding-top: 0.85rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    display: flex;
+    justify-content: center;
+}
+
+.modal-reset-btn {
+    min-height: 36px;
+    padding: 0.32rem 0.85rem;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: transparent;
+    color: #94A3B8;
+    font-family: var(--font-body);
+    font-size: 0.8rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: color 160ms ease, border-color 160ms ease, background-color 160ms ease;
+}
+
+.modal-reset-btn:hover {
+    color: #FDA4AF;
+    border-color: rgba(251, 113, 133, 0.45);
+    background: rgba(251, 113, 133, 0.1);
+}
+
+.modal-reset-btn.is-confirm {
+    color: #FFF1F2;
+    border-color: #FB7185;
+    background: rgba(251, 113, 133, 0.24);
+    font-weight: 600;
+}
+
+/* En-tête épuré en Glassmorphism */
+.cosmos-header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: rgba(25, 20, 42, 0.72);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.cosmos-header-inner {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 0.75rem 1.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.brand-logo {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+}
+
+.brand-emblem {
+    filter: drop-shadow(0 0 10px rgba(0, 229, 255, 0.45));
+    flex-shrink: 0;
+}
+
+.brand-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.05;
+}
+
+.brand-title {
+    font-family: var(--font-display);
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: #FFFFFF;
+}
+
+.brand-subtitle {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #67E8F9;
+}
+
+/* Bouton Album Spatial */
+.album-btn {
+    min-height: 44px;
+    padding: 0.5rem 1rem;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(255, 255, 255, 0.1);
+    color: #F8FAFC;
+    font-family: var(--font-body);
+    font-size: 0.92rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    cursor: pointer;
+    transition: background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.album-btn:hover {
+    background: rgba(139, 92, 246, 0.28);
+    border-color: rgba(0, 229, 255, 0.55);
+    box-shadow: 0 0 16px rgba(139, 92, 246, 0.35);
+}
+
+.album-count {
+    padding: 0.12rem 0.5rem;
+    border-radius: 999px;
+    background: rgba(0, 229, 255, 0.2);
+    color: #67E8F9;
+    font-family: var(--font-display);
+    font-size: 0.8rem;
+}
+
+/* Zone principale de la carte */
+.parcours-main {
+    position: relative;
+    z-index: 1;
+    max-width: 860px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 1.5rem 1rem 6.5rem;
+}
+
+.chapter-banner {
+    text-align: center;
+    margin-bottom: 1rem;
+}
+
+.chapter-badge {
+    display: inline-block;
+    padding: 0.24rem 0.9rem;
+    border-radius: 999px;
+    background: rgba(0, 229, 255, 0.14);
+    border: 1px solid rgba(0, 229, 255, 0.36);
+    color: #67E8F9;
+    font-family: var(--font-body);
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 0.5rem;
+}
+
+.chapter-heading {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.5rem, 2.8vw, 2.05rem);
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    color: #FFFFFF;
+    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.45);
+}
+
+.parcours-stage {
+    position: relative;
+    width: 100%;
+    max-width: 780px;
+    margin: 0 auto;
+}
+
+.parcours-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    overflow: visible;
+}
+
+/* Marqueur Départ */
+.depart-marker {
+    position: absolute;
+    transform: translate(-50%, 0);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    color: #CBD5E1;
+    font-family: var(--font-display);
+    font-size: 0.95rem;
+}
+
+.depart-dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    border: 2.5px solid rgba(255, 255, 255, 0.78);
+    background: #19142A;
+    box-shadow: 0 0 10px rgba(0, 229, 255, 0.5);
+}
+
+/* Nœuds d'étape */
+.etape-node {
+    position: absolute;
+    transform: translate(-50%, 0);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    z-index: 2;
+}
+
+.etape-marker {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-bottom: 0.4rem;
+    font-family: var(--font-display);
+    font-size: 0.95rem;
+    color: #E2E8F0;
+}
+
+.marker-ring {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    border: 2px solid #94A3B8;
+    background: #19142A;
+}
+
+.etape-active .marker-ring {
+    border-color: #00E5FF;
+    background: #00E5FF;
+    box-shadow: 0 0 10px #00E5FF;
+}
+
+.etape-terminee .marker-ring {
+    border-color: #FACC15;
+    background: #FACC15;
+}
+
+.etape-btn {
+    background: transparent;
+    border: none;
+    padding: 0.45rem 0.65rem;
+    border-radius: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    color: #F8FAFC;
+    min-width: 140px;
+    cursor: pointer;
+    transition: transform 200ms ease, opacity 200ms ease;
+}
+
+.etape-btn:not(:disabled):hover {
+    transform: translateY(-4px);
+}
+
+.etape-btn:disabled {
+    cursor: not-allowed;
+}
+
+.etape-verrouillee .etape-nom {
+    color: #94A3B8;
+}
+
+.etape-nom {
+    font-family: var(--font-display);
+    font-size: 1rem;
+    font-weight: 600;
+    color: #F8FAFC;
+    text-align: center;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.75);
+    max-width: 175px;
+}
+
+.etape-pill {
+    padding: 0.14rem 0.65rem;
+    border-radius: 999px;
+    background: rgba(0, 229, 255, 0.18);
+    border: 1px solid rgba(0, 229, 255, 0.65);
+    color: #67E8F9;
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+/* Barre vitrée fixe en bas d'écran (Glassmorphism) */
+.jetpack-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 50;
+    background: rgba(25, 20, 42, 0.74);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-top: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.38);
+}
+
+.jetpack-bar-inner {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 0.85rem 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.jetpack-label-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-shrink: 0;
+}
+
+.jetpack-icon {
+    color: #00E5FF;
+    filter: drop-shadow(0 0 8px rgba(0, 229, 255, 0.65));
+}
+
+.jetpack-title {
+    font-family: var(--font-display);
+    font-size: 0.98rem;
+    font-weight: 600;
+    color: #F8FAFC;
+}
+
+.jetpack-track {
+    flex: 1;
+    height: 12px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    overflow: hidden;
+}
+
+.jetpack-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #00E5FF 0%, #6366F1 55%, #A855F7 100%);
+    box-shadow: 0 0 14px rgba(0, 229, 255, 0.7);
+    transition: width 320ms ease;
+}
+
+.jetpack-percent {
+    font-family: var(--font-display);
+    font-size: 1rem;
+    font-weight: 700;
+    color: #67E8F9;
+    min-width: 46px;
+    text-align: right;
+}
+
+/* Responsive mobile & tablette */
+@media (max-width: 720px) {
+    .jetpack-title {
+        font-size: 0.88rem;
+    }
+
+    .cosmos-header-inner {
+        justify-content: center;
+    }
+
+    .header-actions {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .astronaute-map-anchor {
+        transform: translate(-50%, 0) scale(0.84);
+    }
+}
+
+/* Groupe de boutons d'en-tête & bouton Mon Astronaute */
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    flex-wrap: wrap;
+}
+
+.orbit-btn,
+.profil-btn {
+    min-height: 44px;
+    padding: 0.48rem 0.95rem;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(255, 255, 255, 0.08);
+    color: #F8FAFC;
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+    transition: background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.orbit-btn:hover,
+.profil-btn:hover {
+    background: rgba(0, 229, 255, 0.16);
+    border-color: rgba(0, 229, 255, 0.55);
+    box-shadow: 0 0 14px rgba(0, 229, 255, 0.28);
+}
+
+.profil-suit-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 2px solid #FFFFFF;
+    box-shadow: 0 0 8px currentColor;
+    flex-shrink: 0;
+}
+
+.profil-pseudo {
+    padding: 0.12rem 0.55rem;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.12);
+    color: #E0E7FF;
+    font-size: 0.8rem;
+}
+
+/* Astronaute positionné à côté de l'étape active avec transition douce */
+.astronaute-map-anchor {
+    position: absolute;
+    transform: translate(-50%, 0);
+    z-index: 6;
+    pointer-events: none;
+    transition: all 0.8s ease-in-out;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.astro-trail {
+    position: absolute;
+    left: -24px;
+    bottom: -4px;
+    width: 58px;
+    height: 44px;
+    pointer-events: none;
+}
+
+.trail-puff {
+    position: absolute;
+    border-radius: 50%;
+}
+
+.trail-puff-1 {
+    width: 24px;
+    height: 24px;
+    left: 20px;
+    bottom: 12px;
+    background: rgba(255, 255, 255, 0.85);
+    box-shadow: 0 0 12px rgba(255, 255, 255, 0.55);
+}
+
+.trail-puff-2 {
+    width: 18px;
+    height: 18px;
+    left: 8px;
+    bottom: 4px;
+    background: rgba(226, 213, 242, 0.82);
+}
+
+.trail-puff-3 {
+    width: 11px;
+    height: 11px;
+    left: 0px;
+    bottom: -2px;
+    background: rgba(231, 221, 244, 0.65);
+}
+
+/* Modale vitrée "Mon Astronaute" (Glassmorphism) */
+.cosmos-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 150;
+    background: rgba(12, 8, 28, 0.68);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    animation: modalFadeIn 180ms ease-out;
+}
+
+.cosmos-modal {
+    width: 100%;
+    max-width: 440px;
+    padding: 1.4rem;
+    border-radius: 24px;
+    background: rgba(31, 24, 56, 0.84);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    box-shadow: 0 24px 56px rgba(0, 0, 0, 0.55), 0 0 32px rgba(0, 229, 255, 0.16);
+    color: #F8FAFC;
+}
+
+.cosmos-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+}
+
+.cosmos-modal-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: #FFFFFF;
+}
+
+.modal-close-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(255, 255, 255, 0.08);
+    color: #E2E8F0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.modal-close-btn:hover {
+    background: rgba(255, 255, 255, 0.18);
+    color: #FFFFFF;
+}
+
+.modal-preview-stage {
+    position: relative;
+    height: 152px;
+    border-radius: 18px;
+    background: rgba(15, 11, 32, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1.15rem;
+    overflow: hidden;
+}
+
+.modal-preview-glow {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+.visiere-badge {
+    position: absolute;
+    bottom: 8px;
+    right: 10px;
+    padding: 0.18rem 0.6rem;
+    border-radius: 999px;
+    background: rgba(250, 204, 21, 0.2);
+    border: 1px solid rgba(250, 204, 21, 0.65);
+    color: #FEF08A;
+    font-size: 0.72rem;
+    font-weight: 600;
+}
+
+.modal-field {
+    margin-bottom: 1.1rem;
+}
+
+.modal-label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #CBD5E1;
+    margin-bottom: 0.45rem;
+}
+
+.modal-input {
+    width: 100%;
+    min-height: 44px;
+    padding: 0.55rem 0.9rem;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(15, 11, 32, 0.65);
+    color: #FFFFFF;
+    font-family: var(--font-body);
+    font-size: 0.95rem;
+    font-weight: 500;
+}
+
+.modal-input:focus {
+    outline: none;
+    border-color: #00E5FF;
+    box-shadow: 0 0 0 3px rgba(0, 229, 255, 0.22);
+}
+
+.swatch-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.6rem;
+}
+
+.swatch-btn {
+    min-height: 44px;
+    padding: 0.5rem 0.75rem;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(255, 255, 255, 0.06);
+    color: #E2E8F0;
+    font-family: var(--font-body);
+    font-size: 0.86rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    cursor: pointer;
+    transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
+}
+
+.swatch-btn:hover {
+    background: rgba(255, 255, 255, 0.12);
+}
+
+.swatch-btn.is-selected {
+    border-color: #00E5FF;
+    background: rgba(0, 229, 255, 0.14);
+    color: #FFFFFF;
+    box-shadow: 0 0 14px rgba(0, 229, 255, 0.24);
+}
+
+.swatch-color {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 2px solid #FFFFFF;
+    flex-shrink: 0;
+}
+
+.modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.65rem;
+    margin-top: 1.25rem;
+}
+
+.modal-btn-secondary,
+.modal-btn-primary {
+    min-height: 44px;
+    padding: 0.55rem 1.2rem;
+    border-radius: 999px;
+    font-family: var(--font-display);
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+}
+
+.modal-btn-secondary {
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(255, 255, 255, 0.08);
+    color: #E2E8F0;
+}
+
+.modal-btn-secondary:hover {
+    background: rgba(255, 255, 255, 0.16);
+}
+
+.modal-btn-primary {
+    border: none;
+    background: linear-gradient(135deg, #00E5FF 0%, #7C3AED 100%);
+    color: #FFFFFF;
+    box-shadow: 0 0 18px rgba(0, 229, 255, 0.35);
+}
+
+.modal-btn-primary:hover {
+    box-shadow: 0 0 24px rgba(0, 229, 255, 0.55);
+}
+
+@keyframes modalFadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}

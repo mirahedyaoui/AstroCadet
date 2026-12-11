@@ -1,0 +1,203 @@
+@implements IDisposable
+@inject SoundEffectsService Sound
+
+<div class="intro-overlay @(_enZoom ? "is-zooming" : "")"
+     role="dialog"
+     aria-modal="true"
+     aria-labelledby="intro-title"
+     @onclick="AssurerMusiqueAccueilAsync">
+    <div class="starfield" aria-hidden="true"></div>
+    <div class="dive-flash" aria-hidden="true"></div>
+
+    @* Scène orbitale du Système Solaire (décalée vers le bas pour libérer le sous-titre) *@
+    <div class="solar-stage" aria-hidden="true">
+        <div class="solar-system">
+            @* Soleil lumineux au centre *@
+            <div class="sun-halo"></div>
+            <div class="sun-core"></div>
+
+            @* 8 orbites concentriques et 8 planètes avec contre-rotation *@
+            @foreach (var p in _planetes)
+            {
+                <div class="orbit-ring"
+                     style="width: @(p.DiametrePx)px; height: @(p.DiametrePx)px;">
+                    <div class="orbit-arm"
+                         style="--dur: @(p.DureeSec)s; --delay: -@(p.DelaiSec)s;">
+                        <div class="planet-anchor" style="top: -@(p.TaillePx / 2.0)px;">
+                            <div class="planet-counter"
+                                 style="--dur: @(p.DureeSec)s; --delay: -@(p.DelaiSec)s;">
+                                <div class="orbit-planet @p.CssClass"
+                                     style="width: @(p.TaillePx)px; height: @(p.TaillePx)px;"
+                                     title="@p.Nom">
+                                    @if (p.CssClass == "orb-saturne")
+                                    {
+                                        <span class="orb-saturn-ring"></span>
+                                    }
+                                    @if (p.CssClass == "orb-uranus")
+                                    {
+                                        <span class="orb-uranus-ring"></span>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        @* Astronaute en apesanteur sur le côté droit/bas du Système Solaire *@
+        <div class="intro-astro-anchor">
+            <div class="intro-astro-drift">
+                <div class="intro-astro-wake">
+                    <span class="wake-stream"></span>
+                    <span class="wake-glow"></span>
+                </div>
+                <AstronauteAvatar Size="94" IsLaunching="@_enZoom" />
+            </div>
+        </div>
+    </div>
+
+    @* Superposition du titre et du bouton d'entrée *@
+    <div class="intro-hud">
+        <button type="button"
+                class="intro-sound-btn @(Sound.IsMuted ? "is-muted" : "")"
+                @onclick="ToggleSonIntroAsync"
+                @onclick:stopPropagation="true"
+                aria-pressed="@Sound.IsMuted.ToString().ToLowerInvariant()"
+                aria-label="@(Sound.IsMuted ? "Activer la musique et les sons" : "Couper la musique et les sons")"
+                title="@(Sound.IsMuted ? "Activer l'audio" : "Couper l'audio")">
+            @if (Sound.IsMuted)
+            {
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M11 5 6 9H2v6h4l5 4V5z" />
+                    <line x1="22" y1="9" x2="16" y2="15" />
+                    <line x1="16" y1="9" x2="22" y2="15" />
+                </svg>
+            }
+            else
+            {
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M11 5 6 9H2v6h4l5 4V5z" />
+                    <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                    <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+                </svg>
+            }
+        </button>
+
+        <div class="intro-hud-top">
+            <div class="intro-badge">SYSTÈME SOLAIRE EN ORBITE</div>
+            <h1 id="intro-title" class="intro-title">AstroCadet — Mon Odyssée Spatiale</h1>
+            <p class="intro-subtitle">
+                Explore les planètes et les étoiles aux commandes de ton jetpack.
+            </p>
+        </div>
+
+        <button type="button"
+                class="intro-start-btn"
+                disabled="@_enZoom"
+                @onclick="DemarrerExplorationAsync">
+            <span>Commencer l'exploration</span>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14" />
+                <path d="m13 6 6 6-6 6" />
+            </svg>
+        </button>
+    </div>
+</div>
+
+@code {
+    [Parameter]
+    public EventCallback OnExplorationDemarree { get; set; }
+
+    private bool _enZoom;
+    private bool _musiqueDemarree;
+    private CancellationTokenSource? _zoomCts;
+
+    protected override void OnInitialized()
+    {
+        Sound.OnChange += HandleSoundChanged;
+    }
+
+    private async Task AssurerMusiqueAccueilAsync()
+    {
+        if (_musiqueDemarree)
+        {
+            return;
+        }
+
+        _musiqueDemarree = true;
+        await Sound.StartMusicAsync(0.45);
+    }
+
+    private async Task ToggleSonIntroAsync()
+    {
+        await Sound.ToggleMuteAsync();
+        if (!Sound.IsMuted)
+        {
+            _musiqueDemarree = true;
+            await Sound.StartMusicAsync(0.45);
+            await Sound.PlayClickAsync();
+        }
+    }
+
+    private void HandleSoundChanged()
+    {
+        InvokeAsync(StateHasChanged);
+    }
+
+    private sealed record PlaneteOrbite(
+        string Nom,
+        string CssClass,
+        int DiametrePx,
+        int TaillePx,
+        int DureeSec,
+        int DelaiSec);
+
+    private static readonly PlaneteOrbite[] _planetes =
+    {
+        new("Mercure", "orb-mercure", 140, 12, 14, 3),
+        new("Vénus",   "orb-venus",   196, 17, 20, 11),
+        new("Terre",   "orb-terre",   256, 19, 26, 7),
+        new("Mars",    "orb-mars",    316, 15, 34, 22),
+        new("Jupiter", "orb-jupiter", 394, 34, 46, 15),
+        new("Saturne", "orb-saturne", 482, 28, 58, 38),
+        new("Uranus",  "orb-uranus",  562, 22, 72, 18),
+        new("Neptune", "orb-neptune", 636, 21, 86, 54)
+    };
+
+    private async Task DemarrerExplorationAsync()
+    {
+        if (_enZoom)
+        {
+            return;
+        }
+
+        _enZoom = true;
+        _zoomCts = new CancellationTokenSource();
+        StateHasChanged();
+
+        _musiqueDemarree = true;
+        await Sound.StartMusicAsync(0.45);
+        await Sound.PlayJetpackAsync();
+
+        try
+        {
+            await Task.Delay(1600, _zoomCts.Token);
+            await OnExplorationDemarree.InvokeAsync();
+        }
+        catch (TaskCanceledException)
+        {
+            // Composant démonté avant la fin du plongeon
+        }
+    }
+
+    public void Dispose()
+    {
+        Sound.OnChange -= HandleSoundChanged;
+        _zoomCts?.Cancel();
+        _zoomCts?.Dispose();
+    }
+}

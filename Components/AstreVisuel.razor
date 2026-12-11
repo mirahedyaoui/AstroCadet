@@ -1,0 +1,149 @@
+@inject SoundEffectsService Sound
+
+<div class="astre-host @(GrandFormat ? "is-grand-format" : "") @EtatClasse"
+     @onclick="HandleClickAsync"
+     role="@(Interactive ? "button" : null)"
+     tabindex="@(Interactive ? 0 : null)"
+     aria-label="@(Interactive ? $"Faire briller {Etape.Nom}" : null)"
+     @onkeydown="HandleKeyDownAsync">
+    @if (GrandFormat)
+    {
+        <div class="astre-aura"
+             style="background: radial-gradient(circle, @(Etape.CouleurPrincipale)44 0%, transparent 70%);"
+             aria-hidden="true"></div>
+    }
+
+    @if (_rippleKey > 0)
+    {
+        <span @key="_rippleKey"
+              class="holo-ripple"
+              style="border-color: @(Etape.Numero >= 9 ? "#FACC15" : "#00E5FF");"
+              aria-hidden="true"></span>
+    }
+
+    <div class="astre-wrapper @(Etape.Numero == 5 ? "wrapper-jupiter" : "") @(Etape.Numero == 6 ? "wrapper-saturne" : "")">
+        @if (Etape.Numero == 6)
+        {
+            <span class="saturn-ring saturn-ring-back" aria-hidden="true"></span>
+        }
+        @if (Etape.Numero == 7)
+        {
+            <span class="uranus-ring uranus-ring-back" aria-hidden="true"></span>
+        }
+
+        <div class="astre-sphere @VisuelClasse"
+             style="--c1: @Etape.CouleurPrincipale; --c2: @Etape.CouleurSecondaire;">
+            @if (Etape.Numero == 5)
+            {
+                <span class="jupiter-red-spot" aria-hidden="true"></span>
+            }
+            else if (Etape.Numero == 10)
+            {
+                <svg class="constellation-svg" viewBox="0 0 100 100" aria-hidden="true">
+                    <polyline points="20,66 36,52 50,55 62,38 78,42 74,24 58,28 62,38"
+                              fill="none" stroke="rgba(224, 231, 255, 0.72)" stroke-width="1.8"
+                              stroke-linecap="round" stroke-linejoin="round" />
+                    <circle cx="20" cy="66" r="3.4" fill="#FFFFFF" />
+                    <circle cx="36" cy="52" r="2.8" fill="#E0E7FF" />
+                    <circle cx="50" cy="55" r="3" fill="#FDE047" />
+                    <circle cx="62" cy="38" r="3.6" fill="#FFFFFF" />
+                    <circle cx="78" cy="42" r="2.8" fill="#67E8F9" />
+                    <circle cx="74" cy="24" r="4.2" fill="#FDE047" />
+                    <circle cx="58" cy="28" r="2.6" fill="#FFFFFF" />
+                </svg>
+            }
+            else if (Etape.Numero == 11)
+            {
+                <span class="light-beam beam-main" aria-hidden="true"></span>
+                <span class="light-beam beam-accent" aria-hidden="true"></span>
+                <span class="light-core" aria-hidden="true"></span>
+            }
+        </div>
+
+        @if (Etape.Numero == 6)
+        {
+            <span class="saturn-ring saturn-ring-front" aria-hidden="true"></span>
+        }
+        @if (Etape.Numero == 7)
+        {
+            <span class="uranus-ring uranus-ring-front" aria-hidden="true"></span>
+        }
+
+        @if (AfficherBadgesEtat)
+        {
+            @if (!Etape.EstDebloquee)
+            {
+                <span class="badge-etat badge-lock" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="5" y="11" width="14" height="10" rx="2" />
+                        <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+                    </svg>
+                </span>
+            }
+            else if (Etape.EstTerminee)
+            {
+                <span class="badge-etat badge-star" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 2.5l2.9 5.88 6.49.94-4.7 4.58 1.11 6.46L12 17.3l-5.8 3.06 1.11-6.46-4.7-4.58 6.49-.94L12 2.5z" />
+                    </svg>
+                </span>
+            }
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public EtapeSpatiale Etape { get; set; } = default!;
+
+    [Parameter]
+    public bool GrandFormat { get; set; }
+
+    [Parameter]
+    public bool Interactive { get; set; }
+
+    [Parameter]
+    public bool AfficherBadgesEtat { get; set; }
+
+    [Parameter]
+    public bool AppliquerEtatParcours { get; set; }
+
+    private int _rippleKey;
+
+    private string EtatClasse
+    {
+        get
+        {
+            if (!AppliquerEtatParcours)
+            {
+                return string.Empty;
+            }
+
+            if (!Etape.EstDebloquee) return "etape-verrouillee";
+            return Etape.EstTerminee ? "etape-terminee" : "etape-active";
+        }
+    }
+
+    private string VisuelClasse => Etape.TypeVisuel == "Etoile"
+        ? $"astre-etoile astre-etoile-{Etape.Numero}"
+        : $"astre-planete astre-planete-{Etape.Numero}";
+
+    private async Task HandleClickAsync()
+    {
+        if (Interactive)
+        {
+            _rippleKey++;
+            await Sound.PlayClickAsync();
+        }
+    }
+
+    private async Task HandleKeyDownAsync(KeyboardEventArgs e)
+    {
+        if (Interactive && (e.Key == "Enter" || e.Key == " "))
+        {
+            _rippleKey++;
+            await Sound.PlayClickAsync();
+        }
+    }
+}

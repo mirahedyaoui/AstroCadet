@@ -1,0 +1,190 @@
+@inject SoundEffectsService Sound
+
+<div class="mission-backdrop" role="dialog" aria-modal="true" aria-labelledby="quiz-title">
+    <div class="starfield" aria-hidden="true"></div>
+
+    <article class="mission-card @(Etape.Numero >= 9 ? "is-gold" : "")">
+        <header class="mission-topbar">
+            <div>
+                <span class="mission-eyebrow">QCM DES BOUCLIERS • MONDE @Etape.Numero.ToString("00")</span>
+                <h2 id="quiz-title" class="mission-title">
+                    @Etape.Nom — Question @(_index + 1) / @Questions.Count
+                </h2>
+            </div>
+
+            <button type="button" class="mission-revoir-btn" @onclick="OnRevoirFiche">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+                    <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+                </svg>
+                <span>Revoir la fiche</span>
+            </button>
+        </header>
+
+        @if (QuestionCourante is not null)
+        {
+            <div class="quiz-question-box">
+                <p class="quiz-enonce">@QuestionCourante.Enonce</p>
+
+                <button type="button"
+                        class="quiz-hint-btn"
+                        @onclick="ToggleIndiceAsync"
+                        aria-expanded="@_indiceVisible.ToString().ToLowerInvariant()">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="9" />
+                        <path d="M9.5 9.5a2.6 2.6 0 0 1 5 .8c0 1.8-2.5 2.2-2.5 3.7" />
+                        <circle cx="12" cy="17.2" r="0.8" fill="currentColor" />
+                    </svg>
+                    <span>Demander un indice à mon astronaute</span>
+                </button>
+            </div>
+
+            @if (_indiceVisible)
+            {
+                <div class="mission-feedback is-astro quiz-hint-bubble" role="note">
+                    <AstronauteAvatar Size="56" />
+                    <div class="quiz-feedback-text">
+                        <strong>Astuce de ton astronaute</strong>
+                        <p>@GetIndice(QuestionCourante)</p>
+                    </div>
+                </div>
+            }
+
+            <div class="quiz-choices">
+                @for (int i = 0; i < QuestionCourante.Choix.Count; i++)
+                {
+                    var idx = i;
+                    var lettre = (char)('A' + idx);
+                    var estJuste = _aReponduJuste && idx == QuestionCourante.IndexBonneReponse;
+                    var estErreur = _choixEnErreur == idx;
+
+                    <button type="button"
+                            class="quiz-shield-choice @(estJuste ? "is-correct" : "") @(estErreur ? "is-wrong" : "")"
+                            disabled="@_aReponduJuste"
+                            @onclick="() => ChoisirReponseAsync(idx)">
+                        <span class="shield-badge" aria-hidden="true">
+                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                            </svg>
+                            <span class="shield-letter">@lettre</span>
+                        </span>
+                        <span class="choice-label">@QuestionCourante.Choix[idx]</span>
+                    </button>
+                }
+            </div>
+
+            @if (_aReponduJuste)
+            {
+                <div class="mission-feedback is-success" role="status" aria-live="polite">
+                    <div class="quiz-feedback-text">
+                        <strong>Exact ! Bouclier verrouillé</strong>
+                        <p>@QuestionCourante.ExplicationPedagogique</p>
+                    </div>
+                    <button type="button" class="mission-next-btn" @onclick="SuivantAsync">
+                        <span>@(_index + 1 < Questions.Count ? "Question suivante" : "Terminer la mission !")</span>
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                             stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M5 12h14" />
+                            <path d="m13 6 6 6-6 6" />
+                        </svg>
+                    </button>
+                </div>
+            }
+            else if (_choixEnErreur is not null)
+            {
+                <div class="mission-feedback is-hint" role="status" aria-live="polite">
+                    <div class="quiz-feedback-text">
+                        <strong>Pas tout à fait ! Essaie un autre bouclier</strong>
+                        <p>Tu peux cliquer sur « Demander un indice à mon astronaute » pour t'aider.</p>
+                    </div>
+                </div>
+            }
+        }
+    </article>
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public EtapeSpatiale Etape { get; set; } = default!;
+
+    [Parameter]
+    public EventCallback OnRevoirFiche { get; set; }
+
+    [Parameter]
+    public EventCallback OnMissionReussie { get; set; }
+
+    private int _etapeChargeeId;
+    private int _index;
+    private bool _indiceVisible;
+    private bool _aReponduJuste;
+    private int? _choixEnErreur;
+
+    private List<QuestionQuiz> Questions => Etape.QuestionsQuiz;
+    private QuestionQuiz? QuestionCourante =>
+        _index >= 0 && _index < Questions.Count ? Questions[_index] : null;
+
+    protected override void OnParametersSet()
+    {
+        if (_etapeChargeeId != Etape.Id)
+        {
+            _etapeChargeeId = Etape.Id;
+            _index = 0;
+            ReinitialiserQuestion();
+        }
+    }
+
+    private async Task ToggleIndiceAsync()
+    {
+        await Sound.PlayClickAsync();
+        _indiceVisible = !_indiceVisible;
+    }
+
+    private async Task ChoisirReponseAsync(int idx)
+    {
+        if (QuestionCourante is null || _aReponduJuste)
+        {
+            return;
+        }
+
+        if (idx == QuestionCourante.IndexBonneReponse)
+        {
+            _aReponduJuste = true;
+            _choixEnErreur = null;
+            await Sound.PlaySuccessAsync();
+        }
+        else
+        {
+            _choixEnErreur = idx;
+            await Sound.PlayErrorAsync();
+        }
+    }
+
+    private async Task SuivantAsync()
+    {
+        await Sound.PlayClickAsync();
+        if (_index + 1 < Questions.Count)
+        {
+            _index++;
+            ReinitialiserQuestion();
+            return;
+        }
+
+        await OnMissionReussie.InvokeAsync();
+    }
+
+    private void ReinitialiserQuestion()
+    {
+        _indiceVisible = false;
+        _aReponduJuste = false;
+        _choixEnErreur = null;
+    }
+
+    private string GetIndice(QuestionQuiz q)
+    {
+        return !string.IsNullOrWhiteSpace(q.IndiceAstronaute)
+            ? q.IndiceAstronaute
+            : Etape.AnecdoteEducative;
+    }
+}

@@ -1,0 +1,206 @@
+@implements IDisposable
+@inject SpeechService Speech
+@inject SoundEffectsService Sound
+
+<div class="holo-backdrop"
+     role="dialog"
+     aria-modal="true"
+     aria-labelledby="holo-title"
+     @onkeydown="HandleKeyDown">
+    <div class="starfield" aria-hidden="true"></div>
+
+    <article class="holo-card @(EstDoree ? "is-gold" : "is-cyan")">
+        <div class="holo-scanline" aria-hidden="true"></div>
+
+        <div class="holo-layout">
+            @* Colonne gauche / haut : Visuel CSS 3D interactif *@
+            <div class="holo-visual-pane">
+                <AstreVisuel Etape="Etape"
+                             GrandFormat="true"
+                             Interactive="true" />
+                <span class="holo-visual-hint">Touche l'astre pour envoyer une onde</span>
+            </div>
+
+            @* Colonne droite / centre : Contenu pédagogique *@
+            <div class="holo-content-pane">
+                <div class="holo-eyebrow">
+                    MONDE @Etape.Numero.ToString("00") • @Etape.Nom.ToUpperInvariant()
+                </div>
+
+                <h2 id="holo-title" class="holo-title">@Etape.Nom</h2>
+                <p class="holo-subtitle">@Etape.SousTitre</p>
+
+                @* 3 Badges scientifiques élégants *@
+                <div class="science-badges">
+                    <div class="science-badge">
+                        <span class="science-icon" aria-hidden="true">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                 stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M14 14.76V3.5a2 2 0 0 0-4 0v11.26a4.5 4.5 0 1 0 4 0Z" />
+                                <circle cx="12" cy="17.5" r="1.6" fill="currentColor" />
+                            </svg>
+                        </span>
+                        <div class="science-text">
+                            <span class="science-label">Température moyenne</span>
+                            <span class="science-value">@Etape.Temperature</span>
+                        </div>
+                    </div>
+
+                    <div class="science-badge">
+                        <span class="science-icon" aria-hidden="true">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                 stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="5" />
+                                <ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-22 12 12)" />
+                            </svg>
+                        </span>
+                        <div class="science-text">
+                            <span class="science-label">Type d'astre</span>
+                            <span class="science-value">@Etape.TypeAstre</span>
+                        </div>
+                    </div>
+
+                    <div class="science-badge">
+                        <span class="science-icon" aria-hidden="true">
+                            @if (Etape.Numero >= 9)
+                            {
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                     stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M12 3v2m0 14v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M3 12h2m14 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41" />
+                                    <circle cx="12" cy="12" r="4" />
+                                </svg>
+                            }
+                            else
+                            {
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                     stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="12" cy="12" r="9" />
+                                    <path d="M12 7v5l3 2" />
+                                </svg>
+                            }
+                        </span>
+                        <div class="science-text">
+                            <span class="science-label">@(Etape.Numero >= 9 ? "Distance / Lumière" : "Durée d'un jour")</span>
+                            <span class="science-value">@Etape.DureeJour</span>
+                        </div>
+                    </div>
+                </div>
+
+                @* Anecdote scientifique *@
+                <section class="anecdote-box" aria-label="Anecdote scientifique">
+                    <div class="anecdote-header">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                             stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M12 3l1.9 4.6 4.9.4-3.7 3.2 1.1 4.8L12 13.4 7.8 16l1.1-4.8-3.7-3.2 4.9-.4L12 3z" />
+                        </svg>
+                        <span>Le savais-tu ?</span>
+                    </div>
+                    <p class="anecdote-text">@Etape.AnecdoteEducative</p>
+                </section>
+            </div>
+        </div>
+
+        @* Barre d'actions en bas de la carte *@
+        <footer class="holo-actions">
+            <button type="button"
+                    class="holo-btn-audio @(Speech.EstEnLecture ? "is-playing" : "")"
+                    @onclick="ToggleLectureAsync"
+                    aria-pressed="@Speech.EstEnLecture.ToString().ToLowerInvariant()">
+                <svg class="sound-wave @(Speech.EstEnLecture ? "is-playing" : "")"
+                     width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                    <line class="wave-bar bar-1" x1="4" y1="10" x2="4" y2="14" />
+                    <line class="wave-bar bar-2" x1="9" y1="6" x2="9" y2="18" />
+                    <line class="wave-bar bar-3" x1="14" y1="4" x2="14" y2="20" />
+                    <line class="wave-bar bar-4" x1="19" y1="8" x2="19" y2="16" />
+                </svg>
+                <span>@(Speech.EstEnLecture ? "Arrêter la voix" : "Écouter l'histoire")</span>
+            </button>
+
+            <div class="holo-nav-actions">
+                <button type="button"
+                        class="holo-btn-secondary"
+                        @onclick="RetourCarteAsync">
+                    Retour à la carte
+                </button>
+
+                <button type="button"
+                        class="holo-btn-primary"
+                        @onclick="LancerMissionAsync">
+                    <span>Lancer la mission !</span>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M5 12h14" />
+                        <path d="m13 6 6 6-6 6" />
+                    </svg>
+                </button>
+            </div>
+        </footer>
+    </article>
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public EtapeSpatiale Etape { get; set; } = default!;
+
+    [Parameter]
+    public EventCallback OnRetour { get; set; }
+
+    [Parameter]
+    public EventCallback<EtapeSpatiale> OnLancerMission { get; set; }
+
+    private bool EstDoree => Etape.Numero >= 9;
+
+    protected override void OnInitialized()
+    {
+        Speech.OnStateChanged += HandleSpeechStateChanged;
+    }
+
+    private string ConstruireTexteAudio()
+    {
+        return $"{Etape.Nom}. {Etape.SousTitre}. {Etape.AnecdoteEducative}";
+    }
+
+    private async Task ToggleLectureAsync()
+    {
+        if (Speech.EstEnLecture)
+        {
+            await Speech.ArreterAsync();
+            return;
+        }
+
+        await Speech.ParlerAsync(ConstruireTexteAudio());
+    }
+
+    private async Task RetourCarteAsync()
+    {
+        await Sound.PlayClickAsync();
+        await Speech.ArreterAsync();
+        await OnRetour.InvokeAsync();
+    }
+
+    private async Task LancerMissionAsync()
+    {
+        await Sound.PlayClickAsync();
+        await Speech.ArreterAsync();
+        await OnLancerMission.InvokeAsync(Etape);
+    }
+
+    private async Task HandleKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Escape")
+        {
+            await RetourCarteAsync();
+        }
+    }
+
+    private void HandleSpeechStateChanged()
+    {
+        InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose()
+    {
+        Speech.OnStateChanged -= HandleSpeechStateChanged;
+    }
+}

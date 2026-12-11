@@ -1,0 +1,99 @@
+@inject GameStateService GameState
+
+<div class="album-backdrop"
+     role="dialog"
+     aria-modal="true"
+     aria-labelledby="album-title"
+     @onclick="OnFermer"
+     @onkeydown="HandleKeyDown">
+    <article class="album-modal" @onclick:stopPropagation="true">
+        <header class="album-header">
+            <div>
+                <span class="mission-eyebrow">COLLECTION ASTROCADET</span>
+                <h2 id="album-title" class="mission-title">
+                    Album Spatial (@GameState.Joueur.CartesDebloqueesIds.Count / @ToutesEtapes.Count)
+                </h2>
+            </div>
+
+            <button type="button"
+                    class="album-close-btn"
+                    @onclick="OnFermer"
+                    aria-label="Fermer l'Album Spatial">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                    <path d="M18 6L6 18M6 6l12 12" />
+                </svg>
+            </button>
+        </header>
+
+        <p class="album-intro">
+            Clique sur une carte débloquée pour rouvrir sa fiche holographique et réécouter son histoire.
+        </p>
+
+        <div class="album-grid">
+            @foreach (var etape in ToutesEtapes)
+            {
+                var debloquee = GameState.Joueur.CartesDebloqueesIds.Contains(etape.Id);
+
+                <button type="button"
+                        class="album-item @(debloquee ? "is-unlocked" : "is-locked")"
+                        disabled="@(!debloquee)"
+                        aria-label="@(debloquee ? $"Relire la fiche de {etape.Nom}" : $"Monde {etape.Numero} à découvrir")"
+                        @onclick="() => HandleCarteClick(etape)">
+                    <div class="album-item-visual">
+                        <AstreVisuel Etape="etape" />
+                        @if (!debloquee)
+                        {
+                            <span class="album-lock-badge" aria-hidden="true">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                     stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="5" y="11" width="14" height="10" rx="2" />
+                                    <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+                                </svg>
+                            </span>
+                        }
+                    </div>
+
+                    <span class="album-item-num">Monde @etape.Numero.ToString("00")</span>
+                    <span class="album-item-name">@(debloquee ? etape.Nom : "À découvrir")</span>
+                    @if (debloquee)
+                    {
+                        <span class="album-item-action">Relire la fiche</span>
+                    }
+                </button>
+            }
+        </div>
+    </article>
+</div>
+
+@code {
+    [Parameter]
+    public EventCallback OnFermer { get; set; }
+
+    [Parameter]
+    public EventCallback<EtapeSpatiale> OnOuvrirCarte { get; set; }
+
+    private List<EtapeSpatiale> ToutesEtapes =>
+        GameState.Chapitres
+            .SelectMany(c => c.Etapes)
+            .OrderBy(e => e.Numero)
+            .ToList();
+
+    private async Task HandleCarteClick(EtapeSpatiale etape)
+    {
+        if (!GameState.Joueur.CartesDebloqueesIds.Contains(etape.Id))
+        {
+            return;
+        }
+
+        await OnOuvrirCarte.InvokeAsync(etape);
+    }
+
+    private async Task HandleKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Escape")
+        {
+            await OnFermer.InvokeAsync();
+        }
+    }
+}

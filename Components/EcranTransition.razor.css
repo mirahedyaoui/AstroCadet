@@ -1,0 +1,241 @@
+.transition-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    overflow: hidden;
+    background-color: #19142A;
+    background-image:
+        radial-gradient(circle at 25% 80%, rgba(167, 139, 250, 0.25) 0%, transparent 52%),
+        radial-gradient(circle at 75% 22%, rgba(0, 229, 255, 0.16) 0%, transparent 45%),
+        linear-gradient(180deg, #19142A 0%, #221B3D 55%, #2C2248 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: overlayFadeIn 180ms ease-out;
+}
+
+.transition-message {
+    position: relative;
+    z-index: 3;
+    max-width: 680px;
+    padding: 0 1.5rem;
+    text-align: center;
+    transform: translateY(-9vh);
+}
+
+.transition-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.65rem, 3.6vw, 2.55rem);
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    color: #FFFFFF;
+    text-shadow: 0 4px 22px rgba(0, 0, 0, 0.55), 0 0 28px rgba(0, 229, 255, 0.3);
+    animation: titlePopIn 420ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Trajectoire diagonale du bas-gauche vers le haut-droit en 1,8 s */
+.transition-astronaute-track {
+    position: fixed;
+    left: 0;
+    bottom: 0;
+    z-index: 4;
+    pointer-events: none;
+    animation: launchDiagonal 1.8s cubic-bezier(0.32, 0.05, 0.55, 0.98) forwards;
+}
+
+/* Panache de nuages ronds blancs et lavande */
+.plume-container {
+    position: fixed;
+    left: -40px;
+    bottom: -40px;
+    width: 62vw;
+    max-width: 540px;
+    height: 62vh;
+    max-height: 520px;
+    z-index: 2;
+    pointer-events: none;
+    animation: plumeExpand 1.8s ease-out forwards;
+}
+
+.plume-puff {
+    position: absolute;
+    border-radius: 50%;
+}
+
+/* Couche d'ombre violette douce */
+.puff-shadow-1 {
+    width: 220px;
+    height: 220px;
+    left: 90px;
+    bottom: 20px;
+    background: rgba(109, 90, 152, 0.45);
+}
+
+.puff-shadow-2 {
+    width: 170px;
+    height: 170px;
+    left: 200px;
+    bottom: -20px;
+    background: rgba(109, 90, 152, 0.4);
+}
+
+/* Couche lavande douce */
+.puff-lav-1 {
+    width: 240px;
+    height: 240px;
+    left: -10px;
+    bottom: 80px;
+    background: #DDD0EE;
+}
+
+.puff-lav-2 {
+    width: 210px;
+    height: 210px;
+    left: 60px;
+    bottom: -10px;
+    background: #E7DDF4;
+}
+
+.puff-lav-3 {
+    width: 150px;
+    height: 150px;
+    left: 115px;
+    bottom: 165px;
+    background: #E2D5F2;
+}
+
+.puff-lav-4 {
+    width: 110px;
+    height: 110px;
+    left: 195px;
+    bottom: 255px;
+    background: rgba(231, 221, 244, 0.92);
+}
+
+.puff-lav-5 {
+    width: 64px;
+    height: 64px;
+    left: 270px;
+    bottom: 325px;
+    background: rgba(226, 213, 242, 0.85);
+}
+
+/* Couche de bulles blanches lumineuses */
+.puff-white-1 {
+    width: 160px;
+    height: 160px;
+    left: 0px;
+    bottom: 25px;
+    background: #FFFFFF;
+    box-shadow: 0 0 30px rgba(255, 255, 255, 0.75);
+}
+
+.puff-white-2 {
+    width: 120px;
+    height: 120px;
+    left: 75px;
+    bottom: 115px;
+    background: #FFFFFF;
+}
+
+.puff-white-3 {
+    width: 82px;
+    height: 82px;
+    left: 150px;
+    bottom: 195px;
+    background: rgba(255, 255, 255, 0.96);
+}
+
+.puff-white-4 {
+    width: 48px;
+    height: 48px;
+    left: 225px;
+    bottom: 265px;
+    background: rgba(255, 255, 255, 0.92);
+}
+
+.puff-white-5 {
+    width: 28px;
+    height: 28px;
+    left: 295px;
+    bottom: 335px;
+    background: rgba(255, 255, 255, 0.85);
+}
+
+/* Petites bulles lumineuses flottantes */
+.puff-spark-1 {
+    width: 22px;
+    height: 22px;
+    left: 335px;
+    bottom: 375px;
+    background: #F5F3FF;
+    box-shadow: 0 0 14px #FFFFFF;
+}
+
+.puff-spark-2 {
+    width: 16px;
+    height: 16px;
+    left: 245px;
+    bottom: 360px;
+    background: #67E8F9;
+    opacity: 0.75;
+}
+
+.puff-spark-3 {
+    width: 12px;
+    height: 12px;
+    left: 365px;
+    bottom: 330px;
+    background: #FFFFFF;
+    opacity: 0.85;
+}
+
+@keyframes overlayFadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes titlePopIn {
+    from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.96);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes launchDiagonal {
+    0% {
+        transform: translate(10vw, -12vh) scale(0.88);
+        opacity: 0.9;
+    }
+    20% {
+        opacity: 1;
+    }
+    100% {
+        transform: translate(92vw, -92vh) scale(1.12);
+        opacity: 1;
+    }
+}
+
+@keyframes plumeExpand {
+    0% {
+        transform: scale(0.82);
+        opacity: 0.75;
+    }
+    40% {
+        transform: scale(1.02);
+        opacity: 1;
+    }
+    100% {
+        transform: scale(1.14);
+        opacity: 0.95;
+    }
+}

@@ -1,0 +1,232 @@
+@implements IDisposable
+@inject SoundEffectsService Sound
+
+<div class="mission-backdrop" role="dialog" aria-modal="true" aria-labelledby="fleches-title">
+    <div class="starfield" aria-hidden="true"></div>
+
+    <article class="mission-card @(Etape.Numero >= 9 ? "is-gold" : "")">
+        <header class="mission-topbar">
+            <div>
+                <span class="mission-eyebrow">MISSION LASER • MONDE @Etape.Numero.ToString("00")</span>
+                <h2 id="fleches-title" class="mission-title">
+                    Relie chaque élément de @Etape.Nom (@_pairesValidees.Count / @_gauche.Count)
+                </h2>
+            </div>
+
+            <button type="button" class="mission-revoir-btn" @onclick="OnRevoirFiche">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+                    <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+                </svg>
+                <span>Revoir la fiche</span>
+            </button>
+        </header>
+
+        <p class="fleches-instruction">
+            Clique sur une carte à gauche, puis sur son explication correspondante à droite pour tracer le rayon laser.
+        </p>
+
+        <div class="fleches-grid" style="grid-template-rows: repeat(@_gauche.Count, minmax(68px, 1fr));">
+            @for (int i = 0; i < _gauche.Count; i++)
+            {
+                var item = _gauche[i];
+                var estValidee = _pairesValidees.ContainsKey(item.Id);
+                var estSelectionnee = _selectionGaucheId == item.Id;
+                var estErreur = _erreurGaucheId == item.Id;
+
+                <button type="button"
+                        class="fleche-card fleche-left @(estValidee ? "is-matched" : "") @(estSelectionnee ? "is-selected" : "") @(estErreur ? "is-error" : "")"
+                        style="grid-column: 1; grid-row: @(i + 1);"
+                        disabled="@estValidee"
+                        aria-pressed="@estSelectionnee.ToString().ToLowerInvariant()"
+                        @onclick="() => SelectionnerGaucheAsync(item)">
+                    <span class="fleche-dot" aria-hidden="true"></span>
+                    <span>@item.ElementGauche</span>
+                </button>
+            }
+
+            @* Pont SVG central pour les flèches laser *@
+            <svg class="laser-bridge"
+                 viewBox="0 0 100 @(_gauche.Count * 100)"
+                 preserveAspectRatio="none"
+                 aria-hidden="true">
+                <defs>
+                    <marker id="laserArrow-@_uid" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+                        <path d="M 0 1 L 7 4 L 0 7 z" fill="#34D399" />
+                    </marker>
+                </defs>
+
+                @foreach (var kv in _pairesValidees.Values)
+                {
+                    var y1 = kv.LeftIdx * 100 + 50;
+                    var y2 = kv.RightIdx * 100 + 50;
+                    <path d="M 2 @y1 C 48 @y1, 52 @y2, 93 @y2"
+                          class="laser-beam"
+                          marker-end="url(#laserArrow-@_uid)" />
+                }
+            </svg>
+
+            @for (int j = 0; j < _droite.Count; j++)
+            {
+                var item = _droite[j];
+                var rowIndex = j;
+                var estValidee = _pairesValidees.ContainsKey(item.Id);
+                var estErreur = _erreurDroiteId == item.Id;
+
+                <button type="button"
+                        class="fleche-card fleche-right @(estValidee ? "is-matched" : "") @(estErreur ? "is-error" : "")"
+                        style="grid-column: 3; grid-row: @(rowIndex + 1);"
+                        disabled="@estValidee"
+                        @onclick="() => SelectionnerDroiteAsync(item, rowIndex)">
+                    <span class="fleche-dot" aria-hidden="true"></span>
+                    <span>@item.ElementDroite</span>
+                </button>
+            }
+        </div>
+
+        @if (!string.IsNullOrEmpty(_messageAstro))
+        {
+            <div class="mission-feedback @(_estErreur ? "is-hint" : "is-success")" role="status" aria-live="polite">
+                <AstronauteAvatar Size="54" />
+                <div class="feedback-content">
+                    <strong>@(_estErreur ? "Indice de ton astronaute" : "Connexion laser réussie !")</strong>
+                    <p>@_messageAstro</p>
+                </div>
+            </div>
+        }
+    </article>
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public EtapeSpatiale Etape { get; set; } = default!;
+
+    [Parameter]
+    public EventCallback OnRevoirFiche { get; set; }
+
+    [Parameter]
+    public EventCallback OnMissionReussie { get; set; }
+
+    private readonly string _uid = Guid.NewGuid().ToString("N")[..8];
+    private int _etapeChargeeId;
+    private List<PaireFleche> _gauche = new();
+    private List<PaireFleche> _droite = new();
+    private readonly Dictionary<int, (int LeftIdx, int RightIdx, PaireFleche Paire)> _pairesValidees = new();
+    private int? _selectionGaucheId;
+    private int? _erreurGaucheId;
+    private int? _erreurDroiteId;
+    private string? _messageAstro;
+    private bool _estErreur;
+    private CancellationTokenSource? _cts;
+
+    protected override void OnParametersSet()
+    {
+        if (_etapeChargeeId == Etape.Id)
+        {
+            return;
+        }
+
+        _etapeChargeeId = Etape.Id;
+        _pairesValidees.Clear();
+        _selectionGaucheId = null;
+        _erreurGaucheId = null;
+        _erreurDroiteId = null;
+        _messageAstro = null;
+        _estErreur = false;
+
+        _gauche = Etape.PairesFleches.ToList();
+        _droite = Etape.PairesFleches.OrderBy(_ => Random.Shared.Next()).ToList();
+
+        // Éviter que toutes les paires soient alignées face à face par hasard
+        if (_droite.Count > 1 && _droite.Select((p, idx) => p.Id == _gauche[idx].Id).All(x => x))
+        {
+            (_droite[0], _droite[1]) = (_droite[1], _droite[0]);
+        }
+    }
+
+    private async Task SelectionnerGaucheAsync(PaireFleche item)
+    {
+        if (_pairesValidees.ContainsKey(item.Id))
+        {
+            return;
+        }
+
+        await Sound.PlayClickAsync();
+        _selectionGaucheId = item.Id;
+        _erreurGaucheId = null;
+        _erreurDroiteId = null;
+    }
+
+    private async Task SelectionnerDroiteAsync(PaireFleche droiteItem, int rightIdx)
+    {
+        if (_selectionGaucheId is null || _pairesValidees.ContainsKey(droiteItem.Id))
+        {
+            return;
+        }
+
+        var leftIdx = _gauche.FindIndex(g => g.Id == _selectionGaucheId.Value);
+        if (leftIdx < 0)
+        {
+            return;
+        }
+
+        var gaucheItem = _gauche[leftIdx];
+
+        if (gaucheItem.Id == droiteItem.Id)
+        {
+            await Sound.PlaySuccessAsync();
+            _pairesValidees[gaucheItem.Id] = (leftIdx, rightIdx, gaucheItem);
+            _selectionGaucheId = null;
+            _erreurGaucheId = null;
+            _erreurDroiteId = null;
+            _estErreur = false;
+            _messageAstro = gaucheItem.ExplicationPedagogique;
+
+            if (_pairesValidees.Count == _gauche.Count)
+            {
+                _cts?.Cancel();
+                _cts?.Dispose();
+                _cts = new CancellationTokenSource();
+                var token = _cts.Token;
+
+                StateHasChanged();
+                try
+                {
+                    await Task.Delay(850, token);
+                    await OnMissionReussie.InvokeAsync();
+                }
+                catch (TaskCanceledException) { }
+            }
+            return;
+        }
+
+        // Erreur : vibration corail + indice bienveillant
+        await Sound.PlayErrorAsync();
+        _erreurGaucheId = gaucheItem.Id;
+        _erreurDroiteId = droiteItem.Id;
+        _estErreur = true;
+        _messageAstro = $"Pas tout à fait ! Pour « {gaucheItem.ElementGauche} » : {gaucheItem.ExplicationPedagogique}";
+
+        _cts?.Cancel();
+        _cts?.Dispose();
+        _cts = new CancellationTokenSource();
+        var errToken = _cts.Token;
+        StateHasChanged();
+
+        try
+        {
+            await Task.Delay(620, errToken);
+            _erreurGaucheId = null;
+            _erreurDroiteId = null;
+            await InvokeAsync(StateHasChanged);
+        }
+        catch (TaskCanceledException) { }
+    }
+
+    public void Dispose()
+    {
+        _cts?.Cancel();
+        _cts?.Dispose();
+    }
+}

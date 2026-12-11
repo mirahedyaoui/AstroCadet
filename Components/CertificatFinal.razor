@@ -1,0 +1,96 @@
+@inject GameStateService GameState
+
+<div class="diploma-backdrop"
+     role="dialog"
+     aria-modal="true"
+     aria-labelledby="diploma-title"
+     @onkeydown="HandleKeyDown">
+    <div class="starfield" aria-hidden="true"></div>
+
+    <article class="diploma-card">
+        <div class="diploma-shimmer" aria-hidden="true"></div>
+
+        <div class="diploma-seal-top" aria-hidden="true">
+            <svg width="54" height="54" viewBox="0 0 64 64" fill="none">
+                <circle cx="32" cy="28" r="22" fill="url(#sealGold)" stroke="#FEF08A" stroke-width="2.2" />
+                <path d="M22 44 L17 60 L27 54 L32 61 L37 54 L47 60 L42 44"
+                      fill="#F59E0B" stroke="#FEF08A" stroke-width="1.5" stroke-linejoin="round" />
+                <path d="M32 14 L35.6 22.4 L44.7 23.4 L37.9 29.4 L39.8 38.4 L32 33.8 L24.2 38.4 L26.1 29.4 L19.3 23.4 L28.4 22.4 Z"
+                      fill="#FFFBEB" />
+                <defs>
+                    <linearGradient id="sealGold" x1="10" y1="6" x2="54" y2="50" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#FEF08A" />
+                        <stop offset="55%" stop-color="#F59E0B" />
+                        <stop offset="100%" stop-color="#B45309" />
+                    </linearGradient>
+                </defs>
+            </svg>
+        </div>
+
+        <span class="diploma-eyebrow">ODYSSÉE SPACIALE ACCOMPLIE • 100% ÉNERGIE JETPACK</span>
+
+        <h2 id="diploma-title" class="diploma-title">
+            Certificat d'Explorateur Galactique
+        </h2>
+
+        <p class="diploma-recipient-label">Décerné officiellement à</p>
+        <div class="diploma-recipient-name">@GameState.Joueur.Pseudo</div>
+
+        <div class="diploma-showcase">
+            <AstronauteAvatar Size="112" />
+            <div class="diploma-stats">
+                <div class="diploma-stat-row">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="9" />
+                        <path d="m9 12 2 2 4-4" />
+                    </svg>
+                    <span>11 / 11 Mondes &amp; Étoiles explorés</span>
+                </div>
+                <div class="diploma-stat-row">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z" />
+                    </svg>
+                    <span>Jetpack chargé à @GameState.Joueur.EnergieJetpack%</span>
+                </div>
+                <div class="diploma-stat-row">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M12 2.5l2.9 5.88 6.49.94-4.7 4.58 1.11 6.46L12 17.3l-5.8 3.06 1.11-6.46-4.7-4.58 6.49-.94L12 2.5z" />
+                    </svg>
+                    <span>Visière Dorée de Maître Cosmique</span>
+                </div>
+            </div>
+        </div>
+
+        <p class="diploma-message">
+            Félicitations ! Tu as voyagé de Mercure jusqu'aux confins de la lumière stellaire et maîtrisé tous les secrets du Système solaire.
+        </p>
+
+        <div class="diploma-actions">
+            <button type="button" class="diploma-btn-secondary" @onclick="OnOuvrirAlbum">
+                Voir l'Album Spatial
+            </button>
+            <button type="button" class="diploma-btn-primary" @onclick="OnFermer">
+                Retourner sur la carte
+            </button>
+        </div>
+    </article>
+</div>
+
+@code {
+    [Parameter]
+    public EventCallback OnFermer { get; set; }
+
+    [Parameter]
+    public EventCallback OnOuvrirAlbum { get; set; }
+
+    private async Task HandleKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Escape")
+        {
+            await OnFermer.InvokeAsync();
+        }
+    }
+}

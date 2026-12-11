@@ -1,0 +1,188 @@
+@inject SoundEffectsService Sound
+
+<div class="mission-backdrop" role="dialog" aria-modal="true" aria-labelledby="vf-title">
+    <div class="starfield" aria-hidden="true"></div>
+
+    <article class="mission-card @(Etape.Numero >= 9 ? "is-gold" : "")">
+        <header class="mission-topbar">
+            <div>
+                <span class="mission-eyebrow">BOUCLIER VRAI / FAUX • MONDE @Etape.Numero.ToString("00")</span>
+                <h2 id="vf-title" class="mission-title">
+                    @Etape.Nom — Affirmation @(_index + 1) / @Questions.Count
+                </h2>
+            </div>
+
+            <button type="button" class="mission-revoir-btn" @onclick="OnRevoirFiche">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+                    <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+                </svg>
+                <span>Revoir la fiche</span>
+            </button>
+        </header>
+
+        @if (QuestionCourante is not null)
+        {
+            <div class="vf-stage">
+                <div class="vf-astro-corner" aria-hidden="true">
+                    <AstronauteAvatar Size="74" />
+                </div>
+
+                <p class="vf-statement">@QuestionCourante.Affirmation</p>
+            </div>
+
+            <div class="vf-actions">
+                <button type="button"
+                        class="vf-shield-btn vf-true @(GetClasseBouton(true))"
+                        disabled="@_aReponduJuste"
+                        @onclick="() => RepondreAsync(true)">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                        <path d="m9 12 2 2 4-4" />
+                    </svg>
+                    <span>VRAI</span>
+                </button>
+
+                <button type="button"
+                        class="vf-shield-btn vf-false @(GetClasseBouton(false))"
+                        disabled="@_aReponduJuste"
+                        @onclick="() => RepondreAsync(false)">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                        <path d="m15 9-6 6M9 9l6 6" />
+                    </svg>
+                    <span>FAUX</span>
+                </button>
+            </div>
+
+            @if (_aReponduJuste)
+            {
+                <div class="mission-feedback is-success" role="status" aria-live="polite">
+                    <div class="vf-feedback-body">
+                        <strong>Bravo ! Bouclier activé</strong>
+                        <p>@QuestionCourante.ExplicationPedagogique</p>
+                    </div>
+                    <button type="button" class="mission-next-btn" @onclick="SuivantAsync">
+                        <span>@(_index + 1 < Questions.Count ? "Affirmation suivante" : "Terminer la mission !")</span>
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                             stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M5 12h14" />
+                            <path d="m13 6 6 6-6 6" />
+                        </svg>
+                    </button>
+                </div>
+            }
+            else if (_aFaitErreur)
+            {
+                <div class="mission-feedback is-hint" role="status" aria-live="polite">
+                    <div class="vf-feedback-body">
+                        <strong>Explication de l'astronaute</strong>
+                        <p>@QuestionCourante.ExplicationPedagogique</p>
+                    </div>
+                    <div class="vf-retry-group">
+                        <button type="button" class="mission-revoir-btn" @onclick="Reessayer">
+                            Réessayer
+                        </button>
+                        <button type="button" class="mission-next-btn" @onclick="SuivantAsync">
+                            <span>@(_index + 1 < Questions.Count ? "Passer" : "Terminer la mission")</span>
+                        </button>
+                    </div>
+                </div>
+            }
+        }
+    </article>
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public EtapeSpatiale Etape { get; set; } = default!;
+
+    [Parameter]
+    public EventCallback OnRevoirFiche { get; set; }
+
+    [Parameter]
+    public EventCallback OnMissionReussie { get; set; }
+
+    private int _etapeChargeeId;
+    private int _index;
+    private bool? _reponseChoisie;
+    private bool _aReponduJuste;
+    private bool _aFaitErreur;
+
+    private List<QuestionVraiFaux> Questions => Etape.QuestionsVraiFaux;
+    private QuestionVraiFaux? QuestionCourante =>
+        _index >= 0 && _index < Questions.Count ? Questions[_index] : null;
+
+    protected override void OnParametersSet()
+    {
+        if (_etapeChargeeId != Etape.Id)
+        {
+            _etapeChargeeId = Etape.Id;
+            _index = 0;
+            ReinitialiserEtatQuestion();
+        }
+    }
+
+    private async Task RepondreAsync(bool choix)
+    {
+        if (QuestionCourante is null || _aReponduJuste)
+        {
+            return;
+        }
+
+        _reponseChoisie = choix;
+        if (choix == QuestionCourante.EstVrai)
+        {
+            _aReponduJuste = true;
+            _aFaitErreur = false;
+            await Sound.PlaySuccessAsync();
+        }
+        else
+        {
+            _aFaitErreur = true;
+            _aReponduJuste = false;
+            await Sound.PlayErrorAsync();
+        }
+    }
+
+    private async Task Reessayer()
+    {
+        await Sound.PlayClickAsync();
+        ReinitialiserEtatQuestion();
+    }
+
+    private async Task SuivantAsync()
+    {
+        await Sound.PlayClickAsync();
+        if (_index + 1 < Questions.Count)
+        {
+            _index++;
+            ReinitialiserEtatQuestion();
+            return;
+        }
+
+        await OnMissionReussie.InvokeAsync();
+    }
+
+    private void ReinitialiserEtatQuestion()
+    {
+        _reponseChoisie = null;
+        _aReponduJuste = false;
+        _aFaitErreur = false;
+    }
+
+    private string GetClasseBouton(bool valeurBouton)
+    {
+        if (_reponseChoisie != valeurBouton)
+        {
+            return string.Empty;
+        }
+
+        if (_aReponduJuste) return "is-correct";
+        if (_aFaitErreur) return "is-wrong";
+        return string.Empty;
+    }
+}
